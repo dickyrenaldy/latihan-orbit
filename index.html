@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan Olimpiade Orbit SD Labschool Cibubur</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .app-wrapper {
+            height: 100%;
+            width: 100%;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .card-subject {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card-subject:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease;
+        }
+
+        .emoji-large {
+            font-size: 4rem;
+            display: inline-block;
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #333;
+            padding: 10px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: scale(1.02);
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .badge-math {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        .badge-ips {
+            background: #bfdbfe;
+            color: #1e3a8a;
+        }
+
+        .badge-ipa {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .answer-option {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .answer-option:hover {
+            border-color: #667eea;
+            background: #f3f4f6;
+        }
+
+        .answer-option.selected {
+            border-color: #667eea;
+            background: #ede9fe;
+        }
+
+        .answer-option.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .answer-option.incorrect {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .explanation-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+
+        .result-summary {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            margin: 20px 0;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            align-items: center;
+        }
+
+        .leaderboard-row:nth-child(odd) {
+            background: #f9fafb;
+        }
+
+        .rank-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 700;
+            margin-right: 15px;
+        }
+
+        .teacher-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .app-wrapper {
+                padding: 15px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .emoji-large {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <!-- HOME PAGE -->
+   <div id="homePage" class="slide-in">
+    <div class="text-center py-8">
+     <div class="text-5xl font-bold text-white mb-2">
+      🚀 Latihan Olimpiade
+     </div>
+     <div class="text-2xl font-semibold text-white mb-6">
+      Orbit SD Labschool Cibubur
+     </div>
+     <div class="text-white text-lg opacity-90">
+      Persiapkan diri untuk kompetisi terbaik! 🎯
+     </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 max-w-4xl mx-auto">
+     <!-- MATEMATIKA CARD -->
+     <div class="card-subject bg-gradient-to-br from-orange-400 to-orange-600 rounded-20 p-8 text-white shadow-lg" onclick="selectSubject('matematika')">
+      <div class="text-5xl mb-4">
+       🔢
+      </div>
+      <h2 class="text-3xl font-bold mb-2">MATEMATIKA</h2>
+      <p class="text-sm opacity-90">Operasi hitung, pecahan, perbandingan, dan banyak lagi!</p>
+      <div class="mt-6 bg-white bg-opacity-20 px-4 py-2 rounded-lg inline-block">
+       📚 30 Soal OSN
+      </div>
+     </div><!-- IPS CARD -->
+     <div class="card-subject bg-gradient-to-br from-blue-400 to-blue-600 rounded-20 p-8 text-white shadow-lg" onclick="selectSubject('ips')">
+      <div class="text-5xl mb-4">
+       🗺️
+      </div>
+      <h2 class="text-3xl font-bold mb-2">IPS</h2>
+      <p class="text-sm opacity-90">Peta, budaya, ekonomi, dan sejarah Indonesia!</p>
+      <div class="mt-6 bg-white bg-opacity-20 px-4 py-2 rounded-lg inline-block">
+       📚 30 Soal OSN
+      </div>
+     </div><!-- IPA CARD -->
+     <div class="card-subject bg-gradient-to-br from-green-400 to-green-600 rounded-20 p-8 text-white shadow-lg" onclick="selectSubject('ipa')">
+      <div class="text-5xl mb-4">
+       🔬
+      </div>
+      <h2 class="text-3xl font-bold mb-2">IPA</h2>
+      <p class="text-sm opacity-90">Makhluk hidup, energi, dan perubahan zat!</p>
+      <div class="mt-6 bg-white bg-opacity-20 px-4 py-2 rounded-lg inline-block">
+       📚 30 Soal OSN
+      </div>
+     </div><!-- PREVIEW GURU CARD -->
+     <div class="card-subject bg-gradient-to-br from-purple-400 to-purple-600 rounded-20 p-8 text-white shadow-lg" onclick="showGuruModal()">
+      <div class="text-5xl mb-4">
+       👨‍🏫
+      </div>
+      <h2 class="text-3xl font-bold mb-2">PREVIEW SOAL</h2>
+      <p class="text-sm opacity-90">Menu khusus guru untuk melihat semua soal</p>
+      <div class="mt-6 bg-white bg-opacity-20 px-4 py-2 rounded-lg inline-block">
+       🔐 Password Protected
+      </div>
+     </div>
+    </div><!-- STUDENT NAME INPUT -->
+    <div class="max-w-md mx-auto mb-8">
+     <div class="bg-white rounded-15 p-6 shadow-lg">
+      <label class="block text-gray-700 font-semibold mb-3">Nama Siswa:</label> <input type="text" id="studentName" placeholder="Masukkan nama Anda" class="w-full px-4 py-2 border-2 border-gray-300 rounded-8 focus:border-purple-500 focus:outline-none"> <button class="btn-primary w-full mt-4" onclick="saveStudentName()">✓ Simpan Nama</button>
+     </div>
+    </div><!-- STUDENT RESULTS -->
+    <div class="max-w-2xl mx-auto">
+     <button class="btn-secondary w-full mb-4" onclick="showStudentResults()">📊 Lihat Hasil Saya</button>
+    </div>
+   </div><!-- TOPIC PAGE -->
+   <div id="topicPage" class="hidden">
+    <div id="topicContainer"></div>
+   </div><!-- QUIZ PAGE -->
+   <div id="quizPage" class="hidden">
+    <div class="max-w-3xl mx-auto">
+     <!-- HEADER -->
+     <div class="bg-white rounded-15 p-6 mb-6 shadow-lg">
+      <div class="flex justify-between items-center mb-4">
+       <div>
+        <h1 id="quizSubjectTitle" class="text-2xl font-bold text-gray-800">Quiz Matematika</h1>
+        <p id="studentNameDisplay" class="text-gray-600">Nama: -</p>
+       </div><button class="btn-secondary" onclick="backToHome()">🏠 Beranda</button>
+      </div>
+      <div class="mb-4">
+       <div class="flex justify-between mb-2">
+        <span id="questionCounter" class="text-sm font-semibold text-gray-700">Soal 1 dari 10</span> <span id="scoreDisplay" class="text-sm font-semibold text-purple-600">Skor: 0/10</span>
+       </div>
+       <div class="progress-bar">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+       </div>
+      </div>
+     </div><!-- QUESTION -->
+     <div id="questionContainer" class="quiz-card">
+      <div class="mb-6">
+       <h2 id="questionText" class="text-lg font-bold text-gray-800 mb-4">Soal akan dimuat...</h2>
+      </div><!-- ANSWERS -->
+      <div id="answersContainer" class="mb-6"></div><!-- BUTTONS -->
+      <div class="flex gap-4">
+       <button id="submitBtn" class="btn-primary flex-1" onclick="submitAnswer()">✓ Jawab</button> <button id="nextBtn" class="btn-secondary flex-1 hidden" onclick="nextQuestion()">Lanjut →</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- HASIL PAGE -->
+   <div id="hasilPage" class="hidden">
+    <div class="max-w-3xl mx-auto">
+     <button class="btn-secondary mb-6" onclick="backToHome()">🏠 Kembali ke Beranda</button>
+     <div class="result-summary slide-in">
+      <div class="text-4xl mb-4">
+       🎉
+      </div>
+      <h1 class="text-3xl font-bold mb-2">Quiz Selesai!</h1>
+      <div id="resultScore" class="result-score">
+       0/10
+      </div>
+      <div id="resultAccuracy" class="text-xl font-semibold">
+       Akurasi: 0%
+      </div>
+     </div>
+     <div class="quiz-card">
+      <h2 class="text-xl font-bold mb-4">📋 Review Jawaban</h2>
+      <div id="reviewContainer"></div>
+     </div>
+     <div class="text-center mt-8">
+      <button class="btn-primary" onclick="backToHome()">🎯 Latihan Lagi</button>
+     </div>
+    </div>
+   </div><!-- STUDENT RESULTS PAGE -->
+   <div id="studentResultsPage" class="hidden">
+    <div class="max-w-3xl mx-auto">
+     <button class="btn-secondary mb-6" onclick="backToHome()">🏠 Kembali ke Beranda</button>
+     <div class="bg-white rounded-15 p-8 mb-6 shadow-lg">
+      <h1 class="text-2xl font-bold mb-2">📊 Hasil Quiz Saya</h1>
+      <p id="myResultsName" class="text-gray-600 mb-6">Nama: -</p>
+      <div id="myResultsContainer" class="space-y-4">
+       <p class="text-gray-500 text-center py-8">Belum ada hasil yang tersimpan</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- GURU MODAL -->
+   <div id="guruModal" class="modal-overlay">
+    <div class="modal-content">
+     <h2 class="text-2xl font-bold mb-4">🔐 Menu Guru</h2>
+     <p class="text-gray-600 mb-6">Masukkan password untuk akses menu guru:</p><input type="password" id="guruPassword" placeholder="Masukkan password" class="w-full px-4 py-2 border-2 border-gray-300 rounded-8 mb-4 focus:border-purple-500 focus:outline-none">
+     <div class="flex gap-4">
+      <button class="btn-primary flex-1" onclick="checkGuruPassword()">Masuk</button> <button class="btn-secondary flex-1" onclick="closeGuruModal()">Batal</button>
+     </div>
+    </div>
+   </div><!-- GURU DASHBOARD -->
+   <div id="guruDashboard" class="hidden">
+    <div class="max-w-4xl mx-auto">
+     <button class="btn-secondary mb-6" onclick="backToHome()">🏠 Kembali ke Beranda</button>
+     <div class="teacher-section">
+      <div class="flex justify-between items-center mb-6">
+       <h1 class="text-3xl font-bold">👨‍🏫 Dashboard Guru</h1><button class="btn-secondary" onclick="downloadLeaderboard()">📥 Download Laporan</button>
+      </div><!-- TABS -->
+      <div class="flex gap-4 mb-6 border-b border-gray-300">
+       <button class="pb-4 font-semibold text-purple-600 border-b-4 border-purple-600" onclick="showGuruTab('preview')">Preview Soal</button> <button class="pb-4 font-semibold text-gray-600 border-b-4 border-transparent" onclick="showGuruTab('leaderboard')">Rekapan Siswa</button>
+      </div><!-- PREVIEW TAB -->
+      <div id="previewTab" class="space-y-6">
+       <div class="flex gap-4 mb-6">
+        <button class="btn-secondary" onclick="filterSoal('semua')">Semua Soal</button> <button class="btn-secondary" onclick="filterSoal('matematika')">Matematika</button> <button class="btn-secondary" onclick="filterSoal('ips')">IPS</button> <button class="btn-secondary" onclick="filterSoal('ipa')">IPA</button>
+       </div>
+       <div id="previewContainer"></div>
+      </div><!-- LEADERBOARD TAB -->
+      <div id="leaderboardTab" class="hidden">
+       <h3 class="text-xl font-bold mb-4">📈 Rekapan Hasil Semua Siswa</h3>
+       <div id="leaderboardContainer" class="bg-gray-50 rounded-15 overflow-hidden shadow-lg"></div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        let currentStudent = null;
+        let currentSubject = null;
+        let currentTopic = null;
+        let currentQuizNumber = 1;
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+        let selectedAnswers = [];
+        let allRecords = [];
+        const subjectTopics = {
+            matematika: [
+                { key: 'operasi_hitung', label: '🔢 Operasi Hitung' },
+                { key: 'pecahan', label: '📊 Pecahan Lanjutan' },
+                { key: 'bilangan_rasional', label: '⚖️ Bilangan Rasional' },
+                { key: 'pola_bilangan', label: '🎯 Pola Bilangan' },
+                { key: 'persamaan_sederhana', label: '✏️ Persamaan Sederhana' },
+                { key: 'bangun_ruang', label: '📦 Bangun Ruang' },
+                { key: 'kecepatan', label: '⚡ Kecepatan & Waktu' }
+            ],
+            ips: [
+                { key: 'peta_kenampakan_wilayah', label: '🗺️ Peta & Kenampakan Wilayah' },
+                { key: 'kegiatan_ekonomi', label: '💰 Kegiatan Ekonomi' },
+                { key: 'keragaman_sosial_budaya', label: '🎭 Keragaman Budaya' },
+                { key: 'letak_geografis_indonesia', label: '📍 Letak Geografis Indonesia' },
+                { key: 'kondisi_alam_indonesia', label: '🌳 Kondisi Alam Indonesia' }
+            ],
+            ipa: [
+                { key: 'makhluk_hidup', label: '🦁 Ciri Makhluk Hidup' },
+                { key: 'siklus_hidup', label: '🦋 Siklus Hidup' },
+                { key: 'hubungan_makhluk_hidup', label: '🔗 Hubungan Makhluk Hidup' },
+                { key: 'adaptasi_makhluk_hidup', label: '🎨 Adaptasi Makhluk Hidup' },
+                { key: 'sistem_pencernaan', label: '🍽️ Sistem Pencernaan' },
+                { key: 'sistem_pernapasan', label: '💨 Sistem Pernapasan' },
+                { key: 'zat_perubahan', label: '⚗️ Zat & Perubahan' },
+                { key: 'sifat_bahan', label: '🧪 Sifat Bahan' },
+                { key: 'tata_surya', label: '🌍 Tata Surya' },
+                { key: 'listrik', label: '⚡ Rangkaian Listrik' },
+                { key: 'energi_listrik', label: '💡 Energi Listrik' }
+            ]
+        };
+
+        const questions = {
+            matematika: {
+                'operasi_hitung': [
+                    { q: "Berapa hasil dari 234 + 156?", o: ["390", "380", "400", "310"], a: 0, e: "234 + 156 = 390. Kita bisa menghitung dari satuan: 4 + 6 = 10, puluhan: 3 + 5 + 1 = 9, ratusan: 2 + 1 = 3. Hasilnya 390." },
+                    { q: "Ibu membeli 5 kotak pensil. Setiap kotak berisi 12 pensil. Berapa jumlah pensil seluruhnya?", o: ["60", "65", "70", "55"], a: 0, e: "5 kotak × 12 pensil = 60 pensil. Perkalian adalah penjumlahan berulang: 12 + 12 + 12 + 12 + 12 = 60." },
+                    { q: "456 ÷ 8 = ?", o: ["57", "56", "58", "59"], a: 0, e: "456 ÷ 8 = 57. Kita bisa cek dengan 57 × 8 = 456. Pembagian adalah kebalikan dari perkalian." },
+                    { q: "Pak Ahmad memiliki 145 mangga. Dia memberikan 38 mangga kepada tetangga. Berapa sisa mangga Pak Ahmad?", o: ["107", "108", "106", "109"], a: 0, e: "145 - 38 = 107 mangga. Kita kurangkan dari belakang: 5 - 8 tidak bisa, jadi pinjam, 15 - 8 = 7, kemudian 4 - 3 - 1 = 0, maka 107." },
+                    { q: "Ika punya 8 permen. Budi punya 3 kali lebih banyak dari Ika. Berapa total permen mereka berdua?", o: ["32", "33", "31", "30"], a: 0, e: "Budi punya 8 × 3 = 24 permen. Total = 8 + 24 = 32 permen. Perkalian membantu kita menghitung kelipatan." },
+                    { q: "Sebuah toko menjual 156 boneka minggu lalu dan 234 boneka minggu ini. Berapa selisihnya?", o: ["78", "77", "79", "76"], a: 0, e: "234 - 156 = 78 boneka. Selisih menunjukkan perbedaan antara dua bilangan." },
+                    { q: "9 × 7 = ?", o: ["63", "62", "64", "61"], a: 0, e: "9 × 7 = 63. Ini sama dengan 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 = 63." },
+                    { q: "Ani membeli 3 buku seharga Rp 15.000 per buku. Berapa uang yang harus dibayar Ani?", o: ["45.000", "45.500", "44.000", "46.000"], a: 0, e: "3 × 15.000 = 45.000. Uang yang dibayar adalah jumlah uang per buku dikali jumlah buku." },
+                    { q: "350 - 127 = ?", o: ["223", "224", "222", "225"], a: 0, e: "350 - 127 = 223. Kita mulai dari satuan: 0 - 7 tidak bisa, pinjam, 10 - 7 = 3, puluhan: 4 - 2 - 1 = 1, ratusan: 3 - 1 = 2, hasilnya 223." },
+                    { q: "Dalam sebuah kelas ada 24 siswa. Jika mereka dibagi menjadi 6 kelompok sama rata, berapa siswa tiap kelompok?", o: ["4", "5", "3", "6"], a: 0, e: "24 ÷ 6 = 4 siswa per kelompok. Pembagian adalah membagi yang sama rata." }
+                ],
+                'pecahan': [
+                    { q: "1/2 + 1/4 = ?", o: ["3/4", "2/4", "1/4", "2/2"], a: 0, e: "1/2 + 1/4 = 2/4 + 1/4 = 3/4. Kita samakan penyebutnya terlebih dahulu menjadi 4." },
+                    { q: "3/5 - 1/5 = ?", o: ["2/5", "1/5", "4/5", "3/5"], a: 0, e: "3/5 - 1/5 = 2/5. Saat penyebut sama, kita tinggal kurangkan pembilangnya: 3 - 1 = 2." },
+                    { q: "Berapa desimal dari 1/2?", o: ["0,5", "0,2", "0,25", "0,75"], a: 0, e: "1/2 = 0,5. Pecahan setengah = lima puluh persen = 0,5. Ini adalah pecahan yang sering kita gunakan." },
+                    { q: "2/8 + 3/8 = ?", o: ["5/8", "4/8", "6/8", "7/8"], a: 0, e: "2/8 + 3/8 = 5/8. Penyebutnya sudah sama, jadi langsung tambahkan pembilangnya: 2 + 3 = 5." },
+                    { q: "3/4 dalam bentuk persen adalah...", o: ["25%", "50%", "75%", "100%"], a: 2, e: "3/4 = 75%. Caranya: 3 ÷ 4 = 0,75 = 75%. Pecahan tiga per empat adalah tiga per empat dari seratus." },
+                    { q: "1/3 + 2/6 = ?", o: ["2/3", "1/2", "1/3", "3/6"], a: 0, e: "1/3 + 2/6 = 2/6 + 2/6 = 4/6 = 2/3. Kita samakan penyebut ke 6, maka 1/3 menjadi 2/6." },
+                    { q: "Berapa pecahan dari 0,25?", o: ["1/4", "1/2", "1/3", "2/4"], a: 0, e: "0,25 = 1/4. Seperempat sama dengan 25 per seratus atau 0,25." },
+                    { q: "5/10 setara dengan...?", o: ["1/2", "1/3", "1/4", "1/5"], a: 0, e: "5/10 = 1/2. Kita sederhanakan dengan membagi pembilang dan penyebut dengan 5. Ini disebut menyederhanakan pecahan." },
+                    { q: "Berapa persen dari 1/5?", o: ["20%", "25%", "50%", "10%"], a: 0, e: "1/5 = 20%. Caranya: 1 ÷ 5 = 0,2 = 20%. Satu per lima adalah dua puluh per seratus." },
+                    { q: "3/4 - 1/8 = ?", o: ["5/8", "4/8", "6/8", "2/8"], a: 0, e: "3/4 - 1/8 = 6/8 - 1/8 = 5/8. Kita samakan penyebut ke 8, maka 3/4 menjadi 6/8." }
+                ],
+                'bilangan_rasional': [
+                    { q: "Skala peta 1 : 1.000.000. Jika jarak di peta 5 cm, berapa jarak sesungguhnya?", o: ["5 km", "50 km", "500 km", "5000 km"], a: 1, e: "Jarak sesungguhnya = 5 cm × 1.000.000 = 5.000.000 cm = 50 km. Skala membantu kita menghitung jarak sebenarnya dari peta." },
+                    { q: "Perbandingan siswa laki-laki dan perempuan 3 : 2. Jika siswa laki-laki 15 orang, berapa siswa perempuan?", o: ["10", "12", "20", "25"], a: 0, e: "Jika 3 bagian = 15, maka 1 bagian = 5. Siswa perempuan = 2 bagian = 2 × 5 = 10 orang. Perbandingan menunjukkan hubungan antara dua bilangan." },
+                    { q: "Peta berskala 1 : 500.000. Berapa jarak sesungguhnya untuk 2 cm di peta?", o: ["10 km", "100 km", "1000 km", "1 km"], a: 0, e: "Jarak sesungguhnya = 2 cm × 500.000 = 1.000.000 cm = 10 km. Semakin besar angka skala, semakin luas area yang digambar." },
+                    { q: "Uang Andi dan Budi berbanding 2 : 3. Jika Budi punya Rp 30.000, berapa uang Andi?", o: ["Rp 20.000", "Rp 30.000", "Rp 40.000", "Rp 50.000"], a: 0, e: "Jika 3 bagian = Rp 30.000, maka 1 bagian = Rp 10.000. Uang Andi = 2 bagian = 2 × 10.000 = Rp 20.000." },
+                    { q: "Skala 1 : 2.000.000, jika jarak sesungguhnya 100 km, berapa cm di peta?", o: ["5 cm", "10 cm", "2 cm", "20 cm"], a: 0, e: "Jarak di peta = 100 km ÷ 2.000.000 = 10.000.000 cm ÷ 2.000.000 = 5 cm. Ini adalah cara terbalik untuk mencari jarak di peta." },
+                    { q: "Perbandingan umur kakak dan adik 5 : 3. Jika selisih umur mereka 4 tahun, berapa umur kakak?", o: ["10 tahun", "6 tahun", "12 tahun", "8 tahun"], a: 0, e: "Selisih perbandingan = 5 - 3 = 2 bagian = 4 tahun, maka 1 bagian = 2 tahun. Umur kakak = 5 × 2 = 10 tahun." },
+                    { q: "Peta dengan skala 1 : 100.000. Jarak di peta 8 cm sama dengan...berapa km?", o: ["8 km", "80 km", "800 km", "0,8 km"], a: 0, e: "Jarak sesungguhnya = 8 cm × 100.000 = 800.000 cm = 8 km. Kita ubah sentimeter ke kilometer dengan membagi 100.000." },
+                    { q: "Perbandingan harga jeruk dan apel 4 : 5. Jika jeruk Rp 8.000/kg, berapa harga apel?", o: ["Rp 10.000", "Rp 12.000", "Rp 8.000", "Rp 6.000"], a: 0, e: "Jika 4 bagian = Rp 8.000, maka 1 bagian = Rp 2.000. Harga apel = 5 × 2.000 = Rp 10.000." },
+                    { q: "Pada peta berskala 1 : 500.000, jarak dua kota 6 cm. Berapa km jarak sesungguhnya?", o: ["30 km", "300 km", "3 km", "3000 km"], a: 0, e: "Jarak sesungguhnya = 6 cm × 500.000 = 3.000.000 cm = 30 km. Selalu ubah satuan akhir menjadi km untuk jarak yang lebih besar." },
+                    { q: "Rasio siswa yang lulus dan tidak lulus 8 : 2. Jika total siswa 100, berapa yang lulus?", o: ["80", "20", "50", "30"], a: 0, e: "Total bagian = 8 + 2 = 10. Bagian yang lulus = 8/10 × 100 = 80. Rasio menunjukkan perbandingan dari total keseluruhan." }
+                ],
+                'pola_bilangan': [
+                    { q: "Pola bilangan: 2, 4, 6, 8, ... Bilangan selanjutnya?", o: ["10", "11", "12", "9"], a: 0, e: "Pola ini naik 2 setiap kali. 2 + 2 = 4, 4 + 2 = 6, 6 + 2 = 8, 8 + 2 = 10. Ini adalah pola bilangan genap." },
+                    { q: "Pola: 1, 3, 5, 7, ... Bilangan ke-5?", o: ["9", "10", "11", "8"], a: 0, e: "Pola ini naik 2 setiap kali. 1, 3, 5, 7, 9. Ini adalah pola bilangan ganjil." },
+                    { q: "Pola: 1, 4, 9, 16, ... Bilangan selanjutnya?", o: ["25", "24", "20", "30"], a: 0, e: "Pola ini adalah bilangan kuadrat: 1², 2², 3², 4², ... Maka selanjutnya 5² = 25. Ini adalah pola bilangan persegi." },
+                    { q: "Pola: 2, 6, 12, 20, ... Bilangan selanjutnya?", o: ["30", "28", "26", "32"], a: 0, e: "Pola: 2 = 1×2, 6 = 2×3, 12 = 3×4, 20 = 4×5. Selanjutnya 5×6 = 30. Ini adalah pola perkalian berturut-turut." },
+                    { q: "Pola: 5, 10, 15, 20, ... Bilangan ke-7?", o: ["35", "30", "25", "40"], a: 0, e: "Pola ini naik 5 setiap kali. 5, 10, 15, 20, 25, 30, 35. Ini adalah pola bilangan kelipatan 5." },
+                    { q: "Pola: 100, 50, 25, ... Bilangan selanjutnya?", o: ["12,5", "15", "20", "10"], a: 0, e: "Pola ini dibagi 2 setiap kali. 100 ÷ 2 = 50, 50 ÷ 2 = 25, 25 ÷ 2 = 12,5. Ini adalah pola bilangan yang menurun." },
+                    { q: "Pola: 1, 1, 2, 3, 5, 8, ... Bilangan selanjutnya?", o: ["13", "12", "14", "11"], a: 0, e: "Pola Fibonacci: setiap bilangan adalah jumlah dua bilangan sebelumnya. 5 + 8 = 13. Pola ini sering ditemukan di alam." },
+                    { q: "Pola: 3, 6, 12, 24, ... Bilangan selanjutnya?", o: ["48", "36", "42", "50"], a: 0, e: "Pola ini dikali 2 setiap kali. 3×2 = 6, 6×2 = 12, 12×2 = 24, 24×2 = 48. Ini adalah pola pertumbuhan eksponensial." },
+                    { q: "Pola: 1, 2, 4, 7, 11, ... Bilangan selanjutnya?", o: ["16", "15", "14", "17"], a: 0, e: "Pola ini menambah 1, 2, 3, 4, 5... Jadi: 1+1=2, 2+2=4, 4+3=7, 7+4=11, 11+5=16. Ini adalah pola penjumlahan bertingkat." },
+                    { q: "Pola: 16, 8, 4, 2, ... Bilangan selanjutnya?", o: ["1", "2", "3", "0"], a: 0, e: "Pola ini dibagi 2 setiap kali. 16÷2=8, 8÷2=4, 4÷2=2, 2÷2=1. Pola pembagian ini membuat bilangan semakin kecil." }
+                ],
+                'persamaan_sederhana': [
+                    { q: "x + 5 = 12, berapa nilai x?", o: ["7", "6", "8", "5"], a: 0, e: "x + 5 = 12, maka x = 12 - 5 = 7. Untuk mencari x, kita pindahkan angka ke seberang dengan operasi kebalikannya." },
+                    { q: "3x = 15, berapa nilai x?", o: ["5", "4", "6", "3"], a: 0, e: "3x = 15, maka x = 15 ÷ 3 = 5. Persamaan ini berarti 3 dikali x sama dengan 15." },
+                    { q: "x - 8 = 10, berapa nilai x?", o: ["18", "17", "19", "2"], a: 0, e: "x - 8 = 10, maka x = 10 + 8 = 18. Untuk mencari x, kita tambahkan 8 ke kedua sisi." },
+                    { q: "2x + 4 = 10, berapa nilai x?", o: ["3", "2", "4", "5"], a: 0, e: "2x + 4 = 10, maka 2x = 10 - 4 = 6, sehingga x = 6 ÷ 2 = 3. Kita selesaikan langkah demi langkah." },
+                    { q: "x ÷ 2 = 6, berapa nilai x?", o: ["12", "10", "14", "8"], a: 0, e: "x ÷ 2 = 6, maka x = 6 × 2 = 12. Operasi kebalikan dari pembagian adalah perkalian." },
+                    { q: "5 + x = 20, berapa nilai x?", o: ["15", "14", "16", "25"], a: 0, e: "5 + x = 20, maka x = 20 - 5 = 15. x adalah bilangan yang ditambah 5 menjadi 20." },
+                    { q: "4x = 24, berapa nilai x?", o: ["6", "5", "7", "4"], a: 0, e: "4x = 24, maka x = 24 ÷ 4 = 6. Ini berarti 4 dikali 6 sama dengan 24." },
+                    { q: "x - 3 = 7, berapa nilai x?", o: ["10", "9", "11", "4"], a: 0, e: "x - 3 = 7, maka x = 7 + 3 = 10. Kita tambahkan 3 ke kedua sisi persamaan." },
+                    { q: "2x + 5 = 15, berapa nilai x?", o: ["5", "4", "6", "3"], a: 0, e: "2x + 5 = 15, maka 2x = 15 - 5 = 10, sehingga x = 10 ÷ 2 = 5. Selesaikan dengan langkah-langkah terstruktur." },
+                    { q: "x ÷ 3 = 4, berapa nilai x?", o: ["12", "11", "13", "7"], a: 0, e: "x ÷ 3 = 4, maka x = 4 × 3 = 12. Bilangan 12 dibagi 3 sama dengan 4." }
+                ],
+                'bangun_ruang': [
+                    { q: "Prisma segitiga memiliki berapa rusuk?", o: ["9", "8", "6", "12"], a: 0, e: "Prisma segitiga memiliki 9 rusuk: 3 rusuk pada segi tiga atas, 3 pada segi tiga bawah, dan 3 rusuk vertikal." },
+                    { q: "Limas segiempat memiliki berapa sisi?", o: ["5", "4", "6", "7"], a: 0, e: "Limas segiempat memiliki 5 sisi: 1 sisi alas (segiempat) dan 4 sisi segitiga. Seperti bentuk piramida." },
+                    { q: "Volume prisma = ... × tinggi", o: ["luas alas", "keliling alas", "panjang alas", "diagonal alas"], a: 0, e: "Rumus volume prisma = Luas Alas × Tinggi. Ini berlaku untuk semua jenis prisma dengan alas apa pun." },
+                    { q: "Sebuah prisma persegi panjang memiliki panjang 4 cm, lebar 3 cm, tinggi 5 cm. Berapa volumenya?", o: ["60 cm³", "50 cm³", "70 cm³", "40 cm³"], a: 0, e: "Volume = panjang × lebar × tinggi = 4 × 3 × 5 = 60 cm³. Satuan volume adalah kubik (cm³)." },
+                    { q: "Luas permukaan kubus dengan sisi 3 cm adalah?", o: ["54 cm²", "27 cm²", "36 cm²", "18 cm²"], a: 0, e: "Luas permukaan kubus = 6 × sisi² = 6 × 3² = 6 × 9 = 54 cm². Kubus memiliki 6 sisi yang sama besar." },
+                    { q: "Volume limas = 1/3 × ... × tinggi", o: ["luas alas", "volume alas", "keliling alas", "diameter alas"], a: 0, e: "Rumus volume limas = 1/3 × Luas Alas × Tinggi. Volume limas 1/3 dari volume prisma dengan alas dan tinggi sama." },
+                    { q: "Prisma segitiga dengan alas 6 cm², tinggi 10 cm. Berapa volumenya?", o: ["60 cm³", "50 cm³", "70 cm³", "40 cm³"], a: 0, e: "Volume = Luas Alas × Tinggi = 6 × 10 = 60 cm³. Luas alas yang diberikan sudah 6 cm² tinggal dikali tinggi." },
+                    { q: "Limas dengan alas 20 cm² dan tinggi 9 cm. Berapa volumenya?", o: ["60 cm³", "50 cm³", "70 cm³", "80 cm³"], a: 0, e: "Volume = 1/3 × Luas Alas × Tinggi = 1/3 × 20 × 9 = 1/3 × 180 = 60 cm³." },
+                    { q: "Kubus memiliki rusuk 4 cm. Berapa panjang diagonal sisi?", o: ["4√2 cm", "4 cm", "8 cm", "2√2 cm"], a: 0, e: "Diagonal sisi kubus = sisi × √2 = 4√2 cm ≈ 5,66 cm. Diagonal sisi menghubungkan dua titik sudut pada sisi yang sama." },
+                    { q: "Sebuah balok 5 cm × 4 cm × 3 cm. Berapa luas permukaan?", o: ["94 cm²", "60 cm²", "80 cm²", "100 cm²"], a: 0, e: "Luas permukaan = 2(pl + pt + lt) = 2(5×4 + 5×3 + 4×3) = 2(20 + 15 + 12) = 2 × 47 = 94 cm²." }
+                ],
+                'kecepatan': [
+                    { q: "Rumus kecepatan adalah?", o: ["jarak × waktu", "jarak ÷ waktu", "waktu ÷ jarak", "jarak + waktu"], a: 1, e: "Kecepatan = Jarak ÷ Waktu. Semakin jauh jarak dalam waktu yang sama, semakin cepat kecepatannya." },
+                    { q: "Mobil menempuh jarak 120 km dalam 2 jam. Berapa kecepatannya?", o: ["60 km/jam", "50 km/jam", "70 km/jam", "40 km/jam"], a: 0, e: "Kecepatan = 120 km ÷ 2 jam = 60 km/jam. Mobil bergerak 60 km setiap jamnya." },
+                    { q: "Jika kecepatan 50 km/jam dan waktu 3 jam, berapa jarak?", o: ["150 km", "140 km", "160 km", "130 km"], a: 0, e: "Jarak = Kecepatan × Waktu = 50 × 3 = 150 km. Ini adalah rumus jarak dari kecepatan dan waktu." },
+                    { q: "Rumus waktu dari jarak dan kecepatan adalah?", o: ["waktu = jarak × kecepatan", "waktu = jarak ÷ kecepatan", "waktu = kecepatan - jarak", "waktu = jarak + kecepatan"], a: 1, e: "Waktu = Jarak ÷ Kecepatan. Kita tahu jaraknya dan kecepatannya, maka bisa cari waktu yang diperlukan." },
+                    { q: "Pelari berlari 400 m dalam 50 detik. Berapa kecepatannya?", o: ["8 m/s", "7 m/s", "9 m/s", "10 m/s"], a: 0, e: "Kecepatan = 400 m ÷ 50 s = 8 m/s. Satuan kecepatan bisa dalam m/s (meter per detik)." },
+                    { q: "Kereta cepat berkecepatan 200 km/jam. Dalam 2,5 jam, berapa jarak tempuhnya?", o: ["500 km", "400 km", "600 km", "450 km"], a: 0, e: "Jarak = 200 km/jam × 2,5 jam = 500 km. Kereta cepat dapat menempuh jarak jauh dalam waktu singkat." },
+                    { q: "Jarak 360 km ditempuh dalam 4 jam. Berapa kecepatannya?", o: ["90 km/jam", "80 km/jam", "100 km/jam", "85 km/jam"], a: 0, e: "Kecepatan = 360 km ÷ 4 jam = 90 km/jam. Perjalanan ini cukup cepat." },
+                    { q: "Jika kecepatan 25 m/s, berapa jaraknya dalam 8 detik?", o: ["200 m", "150 m", "250 m", "180 m"], a: 0, e: "Jarak = 25 m/s × 8 s = 200 m. Dalam 8 detik, benda menempuh 200 meter." },
+                    { q: "Seseorang berjalan 1 km dalam 20 menit. Berapa kecepatannya dalam km/jam?", o: ["3 km/jam", "2 km/jam", "4 km/jam", "5 km/jam"], a: 0, e: "20 menit = 1/3 jam. Kecepatan = 1 km ÷ (1/3) jam = 1 × 3 = 3 km/jam. Ubah satuan waktu terlebih dahulu." },
+                    { q: "Pengendara sepeda berkecepatan 15 km/jam. Berapa lama untuk tempuh 45 km?", o: ["3 jam", "2 jam", "4 jam", "5 jam"], a: 0, e: "Waktu = 45 km ÷ 15 km/jam = 3 jam. Pengendara memerlukan 3 jam untuk perjalanan ini." }
+                ]
+            },
+            ips: {
+                'peta_kenampakan_wilayah': [
+                    { q: "Apa yang ditunjukkan oleh legenda pada sebuah peta?", o: ["Arah mata angin", "Penjelasan simbol-simbol di peta", "Judul peta", "Pembuat peta"], a: 1, e: "Legenda adalah kotak yang menjelaskan arti dari setiap simbol atau warna yang ada di peta. Contohnya: segitiga berarti gunung, lingkaran biru berarti danau." },
+                    { q: "Mata angin utama yang paling penting di peta adalah?", o: ["Timur", "Utara", "Selatan", "Barat"], a: 1, e: "Utara adalah arah yang paling penting karena digunakan sebagai acuan pada semua peta. Biasanya ditunjukkan dengan panah atau huruf U." },
+                    { q: "Gunung, sungai, dan pantai adalah contoh dari...", o: ["Kenampakan buatan", "Kenampakan alam", "Alat transportasi", "Pekerja"], a: 1, e: "Kenampakan alam adalah bentuk permukaan bumi yang terbentuk secara alami tanpa campur tangan manusia. Contohnya: gunung, sungai, danau, pantai, lembah." },
+                    { q: "Jalan raya, bendungan, dan rumah adalah contoh kenampakan...", o: ["Alam", "Buatan", "Geografis", "Masyarakat"], a: 1, e: "Kenampakan buatan adalah bentuk permukaan yang dibuat oleh manusia. Contohnya: rumah, jalan, bendungan, jembatan, gedung, sekolah." },
+                    { q: "Apa arti dari skala pada peta?", o: ["Luas wilayah", "Jarak sebenarnya dibanding jarak di peta", "Ketinggian tempat", "Jumlah penduduk"], a: 1, e: "Skala menunjukkan perbandingan antara jarak di peta dengan jarak sebenarnya di lapangan. Contoh: skala 1 : 1.000.000 berarti 1 cm di peta = 1.000.000 cm di lapangan." },
+                    { q: "Simbol peta berbentuk segitiga berarti?", o: ["Hutan", "Gunung", "Sungai", "Kota"], a: 1, e: "Segitiga pada peta melambangkan gunung atau daerah perbukitan. Simbol membantu kita membaca peta dengan cepat." },
+                    { q: "Warna biru pada peta melambangkan?", o: ["Laut atau air", "Gunung", "Hutan", "Permukiman"], a: 0, e: "Warna biru selalu digunakan untuk melambangkan air, seperti laut, danau, sungai, atau rawa. Ini adalah simbol universal pada peta." },
+                    { q: "Dataran rendah memiliki ciri-ciri...", o: ["Tinggi di atas laut", "Jarang ada air", "Rendah dan rata atau landai", "Sangat dingin"], a: 2, e: "Dataran rendah adalah wilayah yang rendah dari permukaan laut, biasanya di tepi pantai. Curahnya tinggi dan cocok untuk pertanian." },
+                    { q: "Hubungan antara kondisi alam dan kehidupan masyarakat adalah...", o: ["Tidak ada hubungan", "Alam mempengaruhi pekerjaan dan kehidupan masyarakat", "Masyarakat tidak dipengaruhi alam", "Alam sama sekali tidak berpengaruh"], a: 1, e: "Kondisi alam sangat mempengaruhi kehidupan masyarakat. Daerah gunung = pertanian, daerah pantai = nelayan, daerah hutan = penebang." },
+                    { q: "Dataran tinggi cocok untuk menanam tanaman apa?", o: ["Padi", "Sayuran dan teh", "Kelapa", "Tebu"], a: 1, e: "Dataran tinggi bersuhu lebih dingin dan cocok untuk sayuran, teh, dan kopi. Padi biasanya di dataran rendah yang lebih basah." }
+                ],
+                'kegiatan_ekonomi': [
+                    { q: "Orang yang bekerja membuat barang disebut...", o: ["Pedagang", "Produsen", "Konsumen", "Distributor"], a: 1, e: "Produsen adalah orang atau perusahaan yang menghasilkan barang. Konsumen adalah yang membeli barang. Distributor menyebarkan barang dari produsen ke konsumen." },
+                    { q: "Contoh hasil pertanian dari daerah tropis seperti Indonesia adalah...", o: ["Gandum", "Beras, kopra, kelapa", "Apel", "Wortel"], a: 1, e: "Indonesia terletak di daerah tropis dengan curah hujan tinggi. Tumbuhan yang cocok adalah padi, kelapa, karet, kakao, cokelat, dan rempah-rempah." },
+                    { q: "Proses produksi - distribusi - konsumsi disebut...", o: ["Kegiatan jual-beli", "Kegiatan ekonomi", "Kegiatan perdagangan", "Kegiatan produksi"], a: 1, e: "Proses ekonomi dimulai dari produksi (membuat), distribusi (menyebarkan), dan konsumsi (menggunakan). Ketiga tahap ini penting dalam ekonomi." },
+                    { q: "Sumber daya alam lokal yang banyak digunakan untuk kebutuhan sehari-hari...", o: ["Emas dan batu mulia", "Kayu, air, tanah", "Minyak bumi", "Batu bara"], a: 1, e: "Sumber daya alam lokal yang penting: kayu untuk bangunan, air untuk minum dan pertanian, tanah untuk bercocok tanam. Ini yang paling sering digunakan." },
+                    { q: "Pengaruh lingkungan terhadap pekerjaan adalah...", o: ["Lingkungan tidak mempengaruhi", "Lingkungan menentukan jenis pekerjaan masyarakat", "Semua orang bekerja sama", "Lingkungan hanya berpengaruh sedikit"], a: 1, e: "Lingkungan sangat mempengaruhi pekerjaan. Penduduk dekat pantai menjadi nelayan, di hutan menjadi penebang kayu, di pegunungan menjadi petani sayur." },
+                    { q: "Jenis pekerjaan di lingkungan perkotaan antara lain...", o: ["Nelayan", "Pedagang, pegawai, pedagang kaki lima", "Penambang", "Peramu hutan"], a: 1, e: "Pekerjaan di kota: pedagang, pegawai kantor, tukang, buruh, pengusaha. Berbeda dengan pekerjaan di desa yang lebih banyak petani dan nelayan." },
+                    { q: "Pemanfaatan sumber daya alam harus...", o: ["Tanpa batas", "Dengan bijak dan lestari", "Hanya untuk keuntungan", "Sebanyak mungkin"], a: 1, e: "Sumber daya alam harus dimanfaatkan secara bijak agar tidak habis. Kita harus menjaga kelestarian untuk generasi mendatang." },
+                    { q: "Petani merupakan contoh produsen yang menghasilkan...", o: ["Jasa pelayanan", "Hasil pertanian seperti padi, sayur, buah", "Barang industri", "Alat transportasi"], a: 1, e: "Petani adalah produsen yang menghasilkan hasil pertanian. Mereka menanam dan memanen untuk dijual kepada konsumen atau distributor." },
+                    { q: "Tingkat kemakmuran daerah dipengaruhi oleh...", o: ["Jumlah penduduk saja", "Ketersediaan sumber daya alam dan pengelolaannya", "Cuaca saja", "Ukuran wilayah"], a: 1, e: "Daerah yang kaya sumber daya alam dan dikelola dengan baik akan lebih makmur. Pengelolaannya harus efisien dan berkelanjutan." },
+                    { q: "Contoh barang hasil produksi lokal yang bisa diekspor...", o: ["Telur", "Kopi, karet, rempah-rempah", "Beras mentah", "Tepung"], a: 1, e: "Hasil produksi lokal Indonesia yang terkenal di luar negeri: kopi, karet, rempah-rempah, cokelat, dan minyak kelapa. Ini sering diekspor." }
+                ],
+                'keragaman_sosial_budaya': [
+                    { q: "Suku Jawa tinggal di Pulau Jawa. Apa yang dikenal dari Suku Jawa?", o: ["Tari Poco-poco", "Tari Reog", "Batik, Wayang, bahasa Jawa", "Tari Tor"], a: 2, e: "Suku Jawa terkenal dengan Batik, Wayang, dan bahasa Jawa. Keragaman budaya ini membuat Indonesia kaya budaya." },
+                    { q: "Rumah adat Indonesia mencerminkan...", o: ["Kekayaan alam", "Kemampuan teknologi", "Budaya dan lingkungan setempat", "Kekuatan militer"], a: 2, e: "Setiap daerah memiliki rumah adat yang unik sesuai dengan budaya dan kondisi alam setempat. Contoh: Rumah Gadang dari Minangkabau, Rumah Joglo dari Jawa." },
+                    { q: "Adat istiadat suatu masyarakat diwariskan melalui...", o: ["Media sosial", "Turun-temurun dari generasi ke generasi", "Buku pelajaran", "Internet"], a: 1, e: "Adat istiadat diwariskan dari orang tua ke anak, dari nenek moyang ke generasi sekarang. Ini adalah warisan budaya yang sangat berharga." },
+                    { q: "Makanan tradisional Indonesia menunjukkan...", o: ["Tingkat kemakmuran", "Keragaman budaya dan bahan lokal", "Kualitas hidup", "Teknologi memasak"], a: 1, e: "Setiap daerah memiliki makanan tradisional unik. Rendang dari Sumatra Barat, gado-gado dari Jawa, tinutuan dari Manado. Ini menunjukkan keragaman." },
+                    { q: "Bahasa daerah di Indonesia mencakup...", o: ["Hanya bahasa Jawa", "Bahasa Jawa, Sunda, Banjar, Minang, dan lainnya", "Bahasa Indonesia saja", "Bahasa Inggris"], a: 1, e: "Indonesia memiliki ratusan bahasa daerah. Setiap daerah memiliki bahasa sendiri yang berbeda-beda. Bahasa Indonesia adalah bahasa persatuan." },
+                    { q: "Keragaman budaya di Indonesia adalah...", o: ["Beban bagi negara", "Kekuatan dan kekayaan negara", "Masalah yang perlu dihilangkan", "Hal yang negatif"], a: 1, e: "Keragaman adalah kekuatan Indonesia. Dengan banyak budaya, seni, dan tradisi, Indonesia menjadi negara yang kaya dan menarik." },
+                    { q: "Sikap menghargai perbedaan budaya berarti...", o: ["Menolak budaya lain", "Menganggap budaya sendiri paling baik", "Menghormati dan menerima keunikan budaya lain", "Memaksakan budaya sendiri"], a: 2, e: "Menghargai perbedaan adalah sikap bijak. Kita harus hormat pada budaya orang lain meskipun berbeda dengan budaya kita." },
+                    { q: "Upacara adat memiliki fungsi untuk...", o: ["Hiburan semata", "Melestarikan budaya dan memperkuat ikatan sosial", "Hanya untuk turis", "Hanya untuk orang kaya"], a: 1, e: "Upacara adat tidak hanya untuk hiburan, tapi juga untuk melestarikan budaya, memperkuat ikatan keluarga dan masyarakat." },
+                    { q: "Pakaian tradisional adalah simbol dari...", o: ["Kekayaan orang", "Identitas dan budaya suatu daerah", "Status sosial", "Kemampuan memasak"], a: 1, e: "Pakaian tradisional menunjukkan identitas dan budaya. Batik dari Jawa, ulos dari Batak, kebaya dari Sunda. Setiap pakaian punya makna khusus." },
+                    { q: "Gotong-royong adalah nilai budaya yang berarti...", o: ["Bekerja sendiri", "Bekerja bersama-sama untuk kepentingan bersama", "Hanya untuk pekerjaan berat", "Tidak penting"], a: 1, e: "Gotong-royong adalah nilai luhur Indonesia. Ini berarti bekerja bersama-sama tanpa mengharap imbalan untuk kepentingan bersama." }
+                ],
+                'letak_geografis_indonesia': [
+                    { q: "Letak astronomis Indonesia adalah...", o: ["100°BT - 141°BT", "6°LU - 11°LS", "Antara Samudra Hindia dan Pasifik", "Di Asia Tenggara"], a: 1, e: "Letak astronomis Indonesia: 6°LU - 11°LS dan 100°BT - 141°BT. Ini adalah posisi Indonesia berdasarkan garis lintang dan bujur." },
+                    { q: "Pengaruh letak geografis Indonesia terhadap iklim adalah...", o: ["Musim ekstrem", "Iklim tropis sepanjang tahun", "Iklim dingin", "Tidak ada pengaruh"], a: 1, e: "Letak Indonesia di daerah tropis menghasilkan iklim tropis dengan curah hujan tinggi sepanjang tahun. Ada musim hujan dan kemarau." },
+                    { q: "Jalur perdagangan kuno yang melewati Indonesia adalah...", o: ["Jalur Darat", "Jalur Rempah-rempah", "Jalur Udara", "Jalur Rel"], a: 1, e: "Jalur Rempah-rempah adalah rute perdagangan kuno yang melewati Indonesia. Orang Eropa mencari rempah-rempah dari kepulauan Indonesia." },
+                    { q: "Transportasi laut adalah yang paling penting di Indonesia karena...", o: ["Lebih murah", "Indonesia adalah negara kepulauan dengan banyak pulau", "Lebih cepat", "Tidak ada jalan"], a: 1, e: "Indonesia memiliki ribuan pulau yang dipisahkan lautan. Kapal adalah transportasi utama menghubungkan antarpulau." },
+                    { q: "Letak geografis Indonesia di antara dua benua adalah...", o: ["Benua Asia dan Eropa", "Benua Asia dan Australia", "Benua Afrika dan Asia", "Benua Amerika dan Asia"], a: 1, e: "Indonesia terletak di antara Benua Asia (utara) dan Benua Australia (selatan). Ini membuat Indonesia strategis dalam perdagangan." },
+                    { q: "Dampak positif letak geografis Indonesia adalah...", o: ["Bencana alam banyak", "Posisi strategis untuk perdagangan internasional", "Sering gempa bumi", "Iklim tidak stabil"], a: 1, e: "Letak strategis Indonesia membuat negara ini penting dalam perdagangan dunia. Banyak jalur perdagangan melewati sini." },
+                    { q: "Kepulauan Indonesia memiliki total lebih dari berapa pulau?", o: ["500", "1000", "17.000", "5000"], a: 2, e: "Indonesia memiliki lebih dari 17.000 pulau. Pulau terbesar adalah Sumatra, Kalimantan, Sulawesi, Papua, dan Jawa." },
+                    { q: "Perbedaan iklim Indonesia dengan negara empat musim adalah...", o: ["Iklim Indonesia sama", "Indonesia hanya dua musim, negara empat musim punya empat musim jelas", "Indonesia lebih hangat", "Tidak ada perbedaan"], a: 1, e: "Indonesia memiliki 2 musim (hujan dan kemarau) sedangkan negara beriklim sedang punya 4 musim (semi, panas, gugur, dingin)." },
+                    { q: "Jalur Selat Malaka penting bagi Indonesia karena...", o: ["Sering ada badai", "Merupakan jalur perdagangan dunia yang sangat penting", "Tempat menangkap ikan", "Wisata bahari"], a: 1, e: "Selat Malaka adalah salah satu jalur perdagangan tersibuk dunia. Kapal dari berbagai negara melewati selat ini setiap hari." },
+                    { q: "Bentang alam Indonesia mencakup...", o: ["Hanya gunung", "Pantai, gunung, dataran, pulau, dan lautan", "Hanya laut", "Hanya dataran"], a: 1, e: "Bentang alam Indonesia sangat beragam: pantai, pegunungan, dataran tinggi, hutan, sungai, dan pulau-pulau. Keragaman ini membuat Indonesia kaya." }
+                ],
+                'kondisi_alam_indonesia': [
+                    { q: "Bentang alam Indonesia meliputi...", o: ["Hanya laut", "Pegunungan, dataran, lembah, pulau", "Hanya gunung", "Hanya hutan"], a: 1, e: "Bentang alam Indonesia sangat beragam dengan pegunungan, dataran, lembah, dan pulau-pulau. Ini hasil dari proses geologis jutaan tahun." },
+                    { q: "Potensi sumber daya alam Indonesia antara lain...", o: ["Hanya kayu", "Minyak, gas, batu bara, logam, hutan", "Hanya pertanian", "Hanya perikanan"], a: 1, e: "Sumber daya alam Indonesia sangat kaya: minyak bumi, gas alam, batu bara, mineral, hutan, dan laut yang kaya ikan." },
+                    { q: "Flora khas Indonesia meliputi...", o: ["Pohon apel dan pinus", "Rafflesia, komodo, orang utan, cendana", "Pohon maple", "Pohon birch"], a: 1, e: "Flora Indonesia unik karena letaknya. Rafflesia adalah bunga terbesar, cendana untuk kayu wangi, jati untuk kayu berkualitas." },
+                    { q: "Fauna khas Indonesia termasuk...", o: ["Singa dan gajah Africa", "Orangutan, komodo, anoa, badak Jawa", "Panda", "Kanguru"], a: 1, e: "Fauna unik Indonesia termasuk orangutan (Kalimantan, Sumatra), Komodo (NTT), anoa (Sulawesi), badak Jawa. Banyak yang terancam punah." },
+                    { q: "Hubungan antara kondisi alam dan kegiatan ekonomi adalah...", o: ["Tidak ada hubungan", "Alam menentukan jenis kegiatan ekonomi", "Semua daerah sama ekonominya", "Hanya bergantung pada manusia"], a: 1, e: "Daerah laut = nelayan, daerah hutan = penebang/pertanian, daerah gunung = pertanian sayur. Alam menentukan ekonomi daerah." },
+                    { q: "Hutan Indonesia memiliki fungsi penting sebagai...", o: ["Tempat wisata saja", "Paru-paru dunia yang menghasilkan oksigen", "Tempat bermain", "Sumber karbon"], a: 1, e: "Hutan Indonesia adalah paru-paru dunia. Hutan menyerap karbon dan menghasilkan oksigen. Deforestasi merusak lingkungan global." },
+                    { q: "Kekayaan laut Indonesia digunakan untuk...", o: ["Hiburan saja", "Perikanan, transportasi, pariwisata, dan energi", "Tempat sampah", "Peternakan"], a: 1, e: "Laut Indonesia kaya ikan, tempat transportasi, pariwisata bahari, dan sumber energi terbarukan. Harus dijaga kelestariannya." },
+                    { q: "Persebaran flora dan fauna Indonesia dipengaruhi oleh...", o: ["Cuaca saja", "Letak geografis, iklim, dan kondisi alam", "Populasi manusia", "Teknologi"], a: 1, e: "Persebaran flora fauna dipengaruhi letak geografis, iklim, ketinggian tempat, dan jenis tanah. Ini menciptakan keragaman yang luar biasa." },
+                    { q: "Bencana alam yang sering terjadi di Indonesia adalah...", o: ["Tornado", "Gempa bumi, tsunami, banjir, gunung meletus", "Badai salju", "Salju"], a: 1, e: "Indonesia sering mengalami gempa karena letak di Ring of Fire. Tsunami, banjir, dan letusan gunung juga sering terjadi." },
+                    { q: "Kemitraan dalam pengelolaan sumber daya alam berarti...", o: ["Ambil semau", "Bekerja sama dengan bijak untuk kelestarian", "Hanya pemerintah", "Hanya pengusaha"], a: 1, e: "Pengelolaan SDA harus kerjasama antara pemerintah, masyarakat, dan pengusaha. Tujuannya kelestarian untuk generasi mendatang." }
+                ]
+            },
+            ipa: {
+                'makhluk_hidup': [
+                    { q: "Apa saja kebutuhan makhluk hidup agar dapat bertahan hidup?", o: ["Hanya makanan", "Makanan, air, udara, dan cahaya", "Hanya air dan udara", "Cahaya saja"], a: 1, e: "Semua makhluk hidup membutuhkan makanan (nutrisi), air, udara (oksigen), dan cahaya matahari untuk bertahan hidup dan tumbuh." },
+                    { q: "Ciri-ciri makhluk hidup adalah...", o: ["Bergerak dan bernapas", "Makan, bernapas, bergerak, tumbuh, berkembang biak", "Hanya tumbuh", "Hanya bergerak"], a: 1, e: "Makhluk hidup memiliki 7 ciri: bergerak, bernapas, makan, berkembang biak, tumbuh, menyesuaikan diri, dan merespons rangsang." },
+                    { q: "Tanaman yang ditaruh di tempat gelap akan...", o: ["Tumbuh lebih besar", "Tumbuh etiolasi (pucat dan kurus)", "Tidak berubah", "Tumbuh dengan cepat"], a: 1, e: "Tanaman membutuhkan cahaya untuk fotosintesis. Di tempat gelap, tanaman akan pucat, kurus, dan batangnya memanjang. Ini disebut etiolasi." },
+                    { q: "Proses tanaman menghasilkan makanan dari matahari disebut...", o: ["Respirasi", "Fotosintesis", "Transpirasi", "Fermentasi"], a: 1, e: "Fotosintesis adalah proses tanaman membuat makanan dari cahaya matahari, air, dan CO2. Tanpa fotosintesis, tidak ada kehidupan di Bumi." },
+                    { q: "Bagian tanaman yang menyerap air dan mineral adalah...", o: ["Daun", "Batang", "Akar", "Bunga"], a: 2, e: "Akar tanaman berfungsi menyerap air dan mineral dari tanah. Akar juga menahan tanaman agar tidak tumbang." },
+                    { q: "Bagian tanaman yang menghasilkan makanan adalah...", o: ["Batang", "Bunga", "Daun", "Akar"], a: 2, e: "Daun adalah 'dapur' tanaman. Di daun, fotosintesis terjadi. Daun mengubah cahaya matahari menjadi makanan untuk tanaman." },
+                    { q: "Hewan yang bergerak dengan cara melompat termasuk...", o: ["Ikan", "Burung", "Katak", "Ular"], a: 2, e: "Katak melompat karena kaki belakangnya kuat dan panjang. Cara bergerak sesuai dengan adaptasi tubuh setiap hewan." },
+                    { q: "Fungsi bernapas pada makhluk hidup adalah untuk...", o: ["Mengeluarkan limbah", "Mendapatkan energi dari makanan", "Bergerak", "Tumbuh"], a: 1, e: "Pernapasan mengubah makanan menjadi energi. Makhluk hidup memerlukan energi untuk semua kegiatan hidup." },
+                    { q: "Tanaman memerlukan cahaya matahari untuk proses...", o: ["Pernapasan", "Fotosintesis", "Transportasi air", "Reproduksi"], a: 1, e: "Fotosintesis memerlukan cahaya matahari. Tanpa cahaya, tanaman tidak bisa membuat makanan dan akan mati." },
+                    { q: "Tumbuhan yang hidup di gurun memiliki ciri-ciri...", o: ["Daun lebar", "Daun kecil dan tebal berlilin", "Batang lunak", "Akar pendek"], a: 1, e: "Tumbuhan gurun beradaptasi dengan kekurangan air: daun kecil dan tebal dengan lilin untuk kurangi penguapan, akar dalam dan luas." }
+                ],
+                'siklus_hidup': [
+                    { q: "Proses perubahan kupu-kupu dari telur → ulat → kepompong → kupu-kupu dewasa disebut...", o: ["Adaptasi", "Metamorfosis sempurna", "Metamorfosis tidak sempurna", "Reproduksi"], a: 1, e: "Metamorfosis sempurna adalah perubahan bentuk tubuh yang drastis dengan 4 tahap. Metamorfosis tidak sempurna hanya memiliki 3 tahap tanpa kepompong." },
+                    { q: "Contoh hewan dengan metamorfosis tidak sempurna adalah...", o: ["Kupu-kupu", "Katak", "Belalang", "Lalat"], a: 2, e: "Belalang mengalami metamorfosis tidak sempurna: telur → nimfa (kecil, mirip induk) → belalang dewasa. Tidak ada tahap kepompong." },
+                    { q: "Daur hidup tumbuhan dimulai dari...", o: ["Buah", "Biji", "Batang", "Daun"], a: 1, e: "Daur hidup tumbuhan: biji berkecambah → tumbuh → berbunga → berbuah → menghasilkan biji baru → mati. Siklus berulang." },
+                    { q: "Fungsi bunga pada tumbuhan adalah untuk...", o: ["Menyerap air", "Bernafas", "Reproduksi atau menghasilkan biji", "Fotosintesis"], a: 2, e: "Bunga adalah alat reproduksi tumbuhan. Bunga menghasilkan biji melalui penyerbukan. Setiap jenis bunga punya bentuk unik." },
+                    { q: "Tumbuhan berkembang biak secara generatif melalui...", o: ["Vegetatif", "Biji", "Stek", "Cangkok"], a: 1, e: "Reproduksi generatif adalah melalui biji dari bunga yang diserbuki. Reproduksi vegetatif adalah melalui akar, stek, atau tunas." },
+                    { q: "Tadpole adalah larva dari...", o: ["Katak", "Ikan", "Burung", "Kupu-kupu"], a: 0, e: "Tadpole adalah berudu, tahap awal katak. Berudu bermetamorfosis menjadi katak: telur → berudu (ekor panjang) → katak ekor pendek → katak dewasa." },
+                    { q: "Pada metamorfosis sempurna, tahapan kepompong disebut...", o: ["Larva", "Pupa", "Imago", "Nimfa"], a: 1, e: "Pupa atau kepompong adalah tahap istirahat pada metamorfosis sempurna. Di dalam pupa, tubuh berubah total menjadi bentuk dewasa." },
+                    { q: "Hewan yang melakukan metamorfosis sempurna contohnya...", o: ["Cicak", "Kecoa", "Kupu-kupu dan lebah", "Ular"], a: 2, e: "Kupu-kupu, lebah, lalat, dan kutu adalah contoh metamorfosis sempurna dengan 4 tahap: telur-larva-pupa-dewasa." },
+                    { q: "Sayuran hijau yang sering kita makan adalah bagian tumbuhan dari...", o: ["Akar", "Daun", "Batang", "Bunga"], a: 1, e: "Sayuran hijau seperti bayam, kangkung, sawi adalah bagian daun tumbuhan. Daun kaya nutrisi dan vitamin untuk kesehatan." },
+                    { q: "Perkembangan makhluk hidup disebut juga...", o: ["Adaptasi", "Metamorfosis", "Pertumbuhan", "Siklus hidup"], a: 3, e: "Siklus hidup adalah tahapan hidup setiap makhluk: lahir → tumbuh → berkembang → berkembang biak → mati. Setiap spesies punya siklus unik." }
+                ],
+                'hubungan_makhluk_hidup': [
+                    { q: "Dalam rantai makanan, posisi tumbuhan adalah sebagai...", o: ["Konsumen", "Pengurai", "Produsen", "Dekomposer"], a: 2, e: "Produsen adalah makhluk hidup yang dapat membuat makanannya sendiri dari sinar matahari (tumbuhan). Konsumen memakan makhluk lain. Pengurai membusukkan sisa." },
+                    { q: "Contoh rantai makanan sederhana adalah...", o: ["Tumbuhan → Herbivora → Karnivora", "Hanya tumbuhan", "Hanya hewan", "Hanya dekomposer"], a: 0, e: "Rantai makanan menunjukkan aliran energi. Tumbuhan (produsen) → herbivora (konsumen 1) → karnivora (konsumen 2). Energi mengalir dari matahari ke tumbuhan ke hewan." },
+                    { q: "Jaring-jaring makanan adalah...", o: ["Satu rantai panjang", "Banyak rantai makanan yang saling terhubung", "Hanya tumbuhan", "Hanya hewan pemangsa"], a: 1, e: "Jaring makanan adalah beberapa rantai makanan yang saling terhubung dan kompleks. Ini menunjukkan hubungan makan-memakan yang realistis di alam." },
+                    { q: "Burung pemakan biji memiliki paruh yang...", o: ["Panjang runcing", "Pendek kuat", "Pipih lebar", "Melengkung"], a: 1, e: "Bentuk paruh burung menyesuaikan dengan makanannya. Paruh kuat untuk memecah biji keras, paruh panjang untuk ambil nektar, paruh pipih untuk menyaring." },
+                    { q: "Pengurai dalam ekosistem berfungsi untuk...", o: ["Memangsa hewan", "Membusukkan sisa makhluk hidup menjadi unsur hara", "Menghasilkan oksigen", "Menyerap air"], a: 1, e: "Pengurai seperti bakteri dan jamur membusukkan sisa organik menjadi unsur hara. Unsur hara kembali ke tanah untuk diserap tumbuhan." },
+                    { q: "Tumbuhan adalah sumber energi bagi seluruh makhluk hidup karena...", o: ["Tumbuhan menghasilkan oksigen", "Tumbuhan dapat mengubah energi matahari menjadi makanan", "Tumbuhan punya akar", "Tumbuhan hidup lama"], a: 1, e: "Tumbuhan melalui fotosintesis mengubah energi matahari menjadi makanan. Energi ini mengalir ke seluruh rantai makanan." },
+                    { q: "Jika populasi tumbuhan berkurang, maka...", o: ["Herbivora bertambah", "Herbivora akan berkurang karena kekurangan pakan", "Karnivora bertambah", "Tidak ada pengaruh"], a: 1, e: "Jika produsen (tumbuhan) berkurang, konsumen primer (herbivora) juga berkurang, dan seterusnya. Ketidakseimbangan alam terjadi." },
+                    { q: "Kamuflase pada hewan adalah...", o: ["Berubah bentuk", "Warna tubuh menyamar dengan lingkungan untuk bertahan", "Mengeluarkan bau busuk", "Membuat sarang"], a: 1, e: "Kamuflase adalah adaptasi di mana hewan memiliki warna yang sama dengan lingkungannya. Contoh: cicak hijau di daun, burung cokelat di pohon." },
+                    { q: "Adaptasi pada hewan dari lingkungan adalah...", o: ["Hanya perubahan warna", "Perubahan bentuk tubuh untuk menyesuaikan dengan lingkungan", "Bergerak ke tempat lain", "Tidak perlu adaptasi"], a: 1, e: "Adaptasi adalah penyesuaian tubuh hewan dengan lingkungannya. Contoh: unta berpunuk untuk simpan air, ikan punya sirip, burung punya sayap." },
+                    { q: "Predator dan mangsa memiliki hubungan yang disebut...", o: ["Simbiosis", "Predasi", "Kompetisi", "Parasitisme"], a: 1, e: "Predasi adalah hubungan makan-memakan di mana predator (pemangsa) memangsa mangsa. Ini penting menjaga keseimbangan populasi alam." }
+                ],
+                'adaptasi_makhluk_hidup': [
+                    { q: "Tumbuhan yang hidup di gurun memiliki daun yang...", o: ["Lebar hijau", "Kecil tebal berlilin", "Panjang tipis", "Tidak ada daun"], a: 1, e: "Tumbuhan gurun beradaptasi dengan air yang sedikit. Daunnya kecil dan tebal dengan lapisan lilin untuk mengurangi penguapan air." },
+                    { q: "Kamuflase pada hewan adalah adaptasi...", o: ["Tingkah laku", "Morfologi (bentuk dan warna)", "Fisiologi", "Ekologis"], a: 1, e: "Kamuflase adalah adaptasi bentuk dan warna tubuh. Warna menyamar dengan lingkungan untuk menghindari predator." },
+                    { q: "Burung dengan paruh panjang runcing biasanya memakan...", o: ["Biji", "Ikan kecil atau serangga", "Daging besar", "Rumput"], a: 1, e: "Burung dengan paruh panjang runcing seperti kolibri dan ibis memakan ikan, serangga, atau nektar. Bentuk paruh sesuai dengan makanannya." },
+                    { q: "Unta memiliki punuk untuk...", o: ["Berlari cepat", "Menyimpan air dan lemak cadangan", "Memukul musuh", "Berkomunikasi"], a: 1, e: "Punuk unta berisi cadangan lemak dan air. Adaptasi ini membantu unta survive di gurun yang panas dan gersang." },
+                    { q: "Tumbuhan air seperti teratai memiliki daun yang...", o: ["Kecil dan tebal", "Lebar dan rata di permukaan air", "Tipis dan lembut", "Bergerigi"], a: 1, e: "Teratai memiliki daun lebar dan rata mengapung di air. Daun ini beradaptasi untuk menangkap cahaya matahari yang tembus air." },
+                    { q: "Katak beradaptasi dengan cara...", o: ["Bersembunyi", "Memiliki kulit lembab dan bisa hidup di air dan darat", "Bermigrasi", "Berkembang biak banyak"], a: 1, e: "Katak memiliki adaptasi khusus: kulit lembab, berenang dengan kaki berselaput, bermetamorfosis dari berudu ke katak dewasa." },
+                    { q: "Burung darat memiliki kaki yang...", o: ["Berselaput", "Pendek dan kuat untuk menggenggam dahan", "Panjang untuk berlari", "Tidak punya kaki"], a: 1, e: "Burung perch (pohon) punya kaki pendek dan kuat untuk menggenggam dahan. Adaptasi cocok untuk hidup di pohon." },
+                    { q: "Ikan memiliki sirip untuk...", o: ["Bernapas", "Berenang dan mengubah arah di air", "Makan", "Berkomunikasi"], a: 1, e: "Sirip ikan berfungsi mengubah arah berenang, keseimbangan, dan kecepatan. Adaptasi ini penting untuk bertahan di air." },
+                    { q: "Tumbuhan basah/rawa memiliki akar yang...", o: ["Dalam di tanah", "Dangkal dan banyak untuk napas (akar udara)", "Tidak punya akar", "Akar balik"], a: 1, e: "Tumbuhan rawa punya akar napas yang keluar dari air. Akar ini untuk menyerap oksigen dari udara karena tanah rawa minim oksigen." },
+                    { q: "Adaptasi perilaku pada hewan contohnya adalah...", o: ["Berubah warna", "Migrasi atau berhibernasi saat musim dingin", "Punya sayap", "Punya gigi tajam"], a: 1, e: "Migrasi (perpindahan), hibernasi (tidur panjang), dan mencari makanan adalah adaptasi perilaku. Hewan menyesuaikan tingkah laku dengan lingkungan." }
+                ],
+                'sistem_pencernaan': [
+                    { q: "Sistem pencernaan manusia dimulai dari...", o: ["Lambung", "Usus", "Mulut", "Hati"], a: 2, e: "Pencernaan dimulai saat makanan masuk mulut. Di mulut, gigi mengunyah makanan dan air liur memulai proses pencernaan kimia." },
+                    { q: "Fungsi gigi adalah untuk...", o: ["Menelan", "Menggigit dan mengunyah makanan", "Berbicara", "Bernapas"], a: 1, e: "Gigi memiliki bentuk berbeda: seri untuk memotong, taring untuk merobek, geraham untuk menggiling. Bersama liur, makanan siap dicerna." },
+                    { q: "Air liur dalam mulut berfungsi untuk...", o: ["Melumasi mulut", "Memecah karbohidrat dan melumasi makanan", "Membersihkan gigi", "Tidak ada fungsi khusus"], a: 1, e: "Air liur mengandung enzim amilase yang memecah pati. Liur juga melumasi makanan agar mudah ditelan dan dicerna." },
+                    { q: "Lambung berfungsi untuk...", o: ["Menyerap nutrisi", "Menampung dan mengaduk makanan dengan asam lambung", "Menghasilkan energi", "Menyaring darah"], a: 1, e: "Lambung adalah tempat makanan ditampung dan dicampur dengan asam lambung. Asam ini membunuh kuman dan memecah protein." },
+                    { q: "Usus halus berfungsi untuk...", o: ["Menampung makanan", "Menyerap nutrisi dari makanan", "Menghasilkan empedu", "Membentuk feses"], a: 1, e: "Usus halus adalah tempat penyerapan nutrisi. Dindingnya memiliki vili yang menyerap nutrisi ke dalam darah." },
+                    { q: "Hati berfungsi untuk...", o: ["Mencerna makanan", "Menghasilkan empedu untuk pencernaan lemak", "Menyerap nutrisi", "Membentuk feses"], a: 1, e: "Hati menghasilkan empedu yang penting untuk mencerna lemak. Empedu disimpan di kantung empedu dan dikeluarkan saat ada makanan berlemak." },
+                    { q: "Pankreas dalam sistem pencernaan berfungsi untuk...", o: ["Menampung empedu", "Menghasilkan enzim pencernaan dan insulin", "Menyerap air", "Membentuk feses"], a: 1, e: "Pankreas menghasilkan enzim amilase, lipase, dan protease untuk mencerna makanan. Juga menghasilkan insulin untuk gula darah." },
+                    { q: "Gangguan pencernaan seperti gastritis adalah...", o: ["Diare biasa", "Radang lambung biasanya karena makanan pedas atau stress", "Sembelit", "Alergi makanan"], a: 1, e: "Gastritis adalah radang dinding lambung. Bisa disebabkan makanan pedas, asam tinggi, atau infeksi bakteri. Gejala: nyeri perut, mual." },
+                    { q: "Sembelit adalah gangguan pencernaan di mana...", o: ["Buang air besar terlalu sering", "Sulit buang air besar karena makanan kurang serat", "Sakit perut akut", "Demam tinggi"], a: 1, e: "Sembelit terjadi saat feses terlalu keras dan sulit keluar. Penyebabnya: kekurangan serat, minum kurang air, kurang olahraga." },
+                    { q: "Cara menjaga kesehatan sistem pencernaan adalah...", o: ["Makan makanan berlemak", "Makan makanan bergizi seimbang, banyak serat, minum air, dan olahraga", "Tidak makan buah", "Makan terburu-buru"], a: 1, e: "Kesehatan pencernaan: makan bergizi seimbang (protein, karbohidrat, lemak, vitamin, mineral), banyak serat, minum air, dan olahraga teratur." }
+                ],
+                'sistem_pernapasan': [
+                    { q: "Proses pernapasan adalah menghirup udara yang mengandung...", o: ["Karbon dioksida", "Oksigen", "Nitrogen", "Argon"], a: 1, e: "Saat bernapas masuk (inspirasi), kita menghirup udara yang kaya oksigen. Saat keluar (ekspirasi), kita mengeluarkan udara dengan karbon dioksida." },
+                    { q: "Alat pernapasan utama pada manusia adalah...", o: ["Jantung", "Paru-paru", "Lambung", "Otak"], a: 1, e: "Paru-paru adalah organ utama pernapasan. Paru-paru menangkap oksigen dari udara dan melepaskan karbon dioksida." },
+                    { q: "Proses tukar-menukar gas di paru-paru disebut...", o: ["Inspirasi", "Ekspirasi", "Difusi", "Osmosis"], a: 2, e: "Difusi adalah proses oksigen berdifusi masuk ke darah dan CO2 berdifusi keluar. Ini terjadi di alveolus paru-paru." },
+                    { q: "Bronkus adalah...", o: ["Alat bernapas di jantung", "Cabang trakea yang membawa udara ke paru-paru", "Pembuluh darah", "Saraf pernapasan"], a: 1, e: "Bronkus adalah cabang dari trakea yang masuk ke paru-paru. Bronkus terus bercabang menjadi bronkiolus dan berakhir di alveolus." },
+                    { q: "Alveolus adalah...", o: ["Saluran udara", "Kantung udara kecil tempat pertukaran gas", "Otot pernapasan", "Pembuluh darah"], a: 1, e: "Alveolus adalah kantung udara terkecil di paru-paru. Di sini, O2 berdifusi ke darah dan CO2 dilepaskan dari darah." },
+                    { q: "Diafragma adalah...", o: ["Organ pencernaan", "Otot di bawah paru-paru yang berkontraksi untuk pernapasan", "Pembuluh darah", "Jaringan paru"], a: 1, e: "Diafragma adalah otot berbentuk kubah di bawah paru-paru. Saat berkontraksi, paru-paru membesar dan menarik udara masuk." },
+                    { q: "Merokok merusak paru-paru karena...", o: ["Menambah oksigen", "Asap mengandung zat beracun yang merusak alveolus", "Memperkuat paru", "Membersihkan paru"], a: 1, e: "Asap rokok mengandung nikotin, tar, dan CO yang merusak alveolus. Lama-lama, paru-paru kehilangan elastisitas dan fungsinya." },
+                    { q: "Cara menjaga kesehatan paru-paru adalah...", o: ["Tidak berolah raga", "Berolah raga teratur, tidak merokok, hindari polusi", "Minum lebih banyak kopi", "Duduk saja"], a: 1, e: "Kesehatan paru: olahraga teratur (jogging, renang), tidak merokok, hindari polusi udara, istirahat cukup, makan bergizi." },
+                    { q: "Penyakit asma adalah...", o: ["Penyakit jantung", "Peradangan saluran napas yang membuat kesulitan bernapas", "Penyakit perut", "Penyakit tulang"], a: 1, e: "Asma adalah peradangan dan penyempitan saluran napas. Gejala: sesak napas, batuk, mengi, dada terasa berat." },
+                    { q: "Frekuensi pernapasan normal pada orang dewasa adalah...", o: ["5-10 kali/menit", "16-20 kali/menit", "40-50 kali/menit", "100 kali/menit"], a: 1, e: "Orang dewasa normal bernapas 16-20 kali per menit saat istirahat. Saat olahraga, frekuensi meningkat untuk butuh oksigen lebih banyak." }
+                ],
+                'zat_perubahan': [
+                    { q: "Cairan, padat, dan gas adalah tiga...", o: ["Bentuk makanan", "Wujud zat", "Jenis energi", "Partikel atom"], a: 1, e: "Setiap zat dapat berubah wujud. Contoh: es (padat) → air (cair) → uap air (gas) dengan perubahan suhu." },
+                    { q: "Ketika es menerima panas, es berubah menjadi air. Ini disebut...", o: ["Penguapan", "Mencair", "Membeku", "Menyublim"], a: 1, e: "Mencair adalah perubahan wujud dari padat ke cair. Contoh: es → air, lilin meleleh. Ini adalah perubahan fisika yang reversibel (bisa kembali)." },
+                    { q: "Ketika air dipanaskan hingga 100°C, air berubah menjadi uap. Ini disebut...", o: ["Mencair", "Membeku", "Penguapan", "Menyublim"], a: 2, e: "Penguapan adalah perubahan wujud dari cair ke gas. Contoh: air → uap. Ini terjadi saat dipanaskan atau permukaan air terkena sinar matahari." },
+                    { q: "Ketika uap air mendingin dan berubah menjadi air, ini disebut...", o: ["Penguapan", "Sublimasi", "Kondensasi", "Membeku"], a: 2, e: "Kondensasi adalah perubahan wujud dari gas ke cair. Contoh: uap → air, embun. Ini terjadi saat gas dipanaskan mendingin." },
+                    { q: "Perubahan fisika adalah...", o: ["Zat berubah sifat dan komposisinya", "Zat berubah bentuk tapi komposisi tetap sama", "Zat hilang", "Zat berubah warna"], a: 1, e: "Perubahan fisika: bentuk berubah tapi sifat zat tetap. Contoh: es → air → uap (tetap H2O), kertas sobek, kayu dipotong." },
+                    { q: "Perubahan kimia adalah...", o: ["Bentuk berubah", "Zat berubah menjadi zat baru dengan sifat berbeda", "Ukuran berubah", "Warna berubah saja"], a: 1, e: "Perubahan kimia: zat berubah menjadi zat baru. Contoh: kayu terbakar jadi abu, besi berkarat, susu menjadi keju. Tidak bisa kembali." },
+                    { q: "Membeku adalah perubahan wujud dari...", o: ["Gas ke cair", "Cair ke padat", "Padat ke cair", "Gas ke padat"], a: 1, e: "Membeku adalah perubahan dari cair ke padat. Contoh: air → es. Ini terjadi saat suhu diturunkan di bawah 0°C." },
+                    { q: "Sublimasi adalah perubahan wujud dari...", o: ["Padat ke cair", "Cair ke gas", "Padat langsung ke gas", "Gas ke padat"], a: 2, e: "Sublimasi adalah perubahan langsung dari padat ke gas tanpa melalui cair. Contoh: naftalin hilang/berkurang, es kering (CO2 padat) → gas." },
+                    { q: "Depolimerisasi adalah perubahan wujud dari...", o: ["Gas ke padat langsung", "Padat ke cair", "Gas ke cair langsung", "Gas langsung ke padat"], a: 2, e: "Deposisi adalah perubahan langsung dari gas ke padat. Contoh: uap air → salju, embun es. Kebalikan dari sublimasi." },
+                    { q: "Contoh perubahan fisika adalah...", o: ["Kayu terbakar", "Besi berkarat", "Kertas disobek menjadi kecil", "Makanan dipanggang"], a: 2, e: "Kertas disobek masih kertas, hanya bentuk berubah (perubahan fisika). Tapi kayu terbakar jadi abu (perubahan kimia)." }
+                ],
+                'sifat_bahan': [
+                    { q: "Logam memiliki sifat-sifat...", o: ["Mudah pecah", "Keras, mengkilap, menghantarkan panas dan listrik", "Tidak mengkilap", "Mudah patah"], a: 1, e: "Logam: keras, mengkilap, fleksibel (bisa dibengkok), menghantarkan panas dan listrik. Contoh: besi, tembaga, aluminium." },
+                    { q: "Kayu memiliki sifat-sifat...", o: ["Mengkilap seperti logam", "Kuat, ringan, tidak menghantarkan listrik dengan baik", "Mudah cair", "Transparan"], a: 1, e: "Kayu: kuat, ringan, tidak menghantarkan listrik, tidak tahan air jika direndam lama. Cocok untuk furniture dan bangunan." },
+                    { q: "Plastik memiliki sifat-sifat...", o: ["Berat seperti logam", "Ringan, fleksibel, tidak menghantarkan listrik, tahan air", "Mudah pecah", "Mengkilap seperti kaca"], a: 1, e: "Plastik: ringan, fleksibel (bisa dibengkok), tahan air, tidak menghantarkan listrik, tapi tidak tahan panas tinggi." },
+                    { q: "Kaca memiliki sifat-sifat...", o: ["Mudah rusak", "Transparan, keras tapi getas (mudah pecah), tidak menghantarkan listrik", "Lentur", "Berat"], a: 1, e: "Kaca: transparan, keras tapi getas (mudah pecah jika terjatuh), tidak menghantarkan listrik, tahan panas. Cocok untuk jendela." },
+                    { q: "Pemanfaatan logam dalam kehidupan sehari-hari adalah...", o: ["Hanya untuk perhiasan", "Peralatan dapur, kendaraan, bangunan, elektronik", "Hanya untuk koin", "Hanya untuk dekorasi"], a: 1, e: "Logam digunakan: peralatan dapur (panci, sendok), kendaraan (mobil, motor), bangunan (rel, jembatan), elektronik (kabel)." },
+                    { q: "Pemanfaatan kayu dalam kehidupan adalah...", o: ["Hanya untuk kayu bakar", "Furniture, bangunan, alat, kertas, dan kayu bakar", "Hanya untuk kertas", "Hanya untuk mainan"], a: 1, e: "Kayu digunakan: meja, kursi, pintu, jendela, lantai, rumah, kertas, pensil, alat olahraga, dan bahan bakar." },
+                    { q: "Pemanfaatan plastik dalam kehidupan adalah...", o: ["Hanya untuk tas", "Botol, kantong, mainan, pipa, furniture, elektronik", "Hanya untuk mainan", "Hanya untuk wadah"], a: 1, e: "Plastik digunakan: botol minum, kantong belanja, mainan, pipa air, gagang alat dapur, casing elektronik." },
+                    { q: "Pemanfaatan kaca dalam kehidupan adalah...", o: ["Hanya untuk cermin", "Jendela, cermin, botol, gelas, layar, lensa", "Hanya untuk gelas minum", "Hanya untuk dekorasi"], a: 1, e: "Kaca digunakan: jendela (transparan), cermin (refleksi), botol (wadah), gelas (minum), layar ponsel, lensa kamera." },
+                    { q: "Perubahan sifat bahan setelah diproses contohnya...", o: ["Besi tetap besi", "Kayu menjadi papan keras setelah disawit dan dijemur", "Plastik tidak berubah", "Kaca tidak berubah"], a: 1, e: "Pengolahan bahan mengubah sifatnya. Contoh: kayu mentah menjadi papan keras, biji kopi menjadi kopi bubuk, emas dilebur jadi perhiasan." },
+                    { q: "Dampak pemilihan bahan terhadap lingkungan adalah...", o: ["Tidak ada dampak", "Plastik ramah lingkungan dari awal", "Plastik tidak bisa daur ulang, kayu dapat tumbuh lagi jika reboisasi", "Semua bahan sama"], a: 2, e: "Plastik: sulit terurai dan mencemari, perlu daur ulang. Kayu: bisa tumbuh lagi dengan reboisasi. Logam: bisa daur ulang tanpa rusak." }
+                ],
+                'tata_surya': [
+                    { q: "Planet terdekat dengan Matahari adalah...", o: ["Venus", "Merkurius", "Bumi", "Mars"], a: 1, e: "Merkurius adalah planet terdekat dengan Matahari. Urutan planet dari Matahari: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus." },
+                    { q: "Bumi melakukan rotasi (berputar pada sumbunya) dalam waktu...", o: ["24 jam", "365 hari", "30 hari", "1 bulan"], a: 0, e: "Rotasi Bumi: 1 kali dalam 24 jam, menyebabkan siang dan malam. Revolusi Bumi: 1 kali dalam 365 hari, menyebabkan musim." },
+                    { q: "Bumi melakukan revolusi (mengelilingi Matahari) dalam waktu...", o: ["24 jam", "365-366 hari", "30 hari", "1 bulan"], a: 1, e: "Revolusi Bumi memerlukan 365 hari (1 tahun). Perjalanan ini menyebabkan perubahan musim: semi, panas, gugur, dingin." },
+                    { q: "Akibat rotasi Bumi adalah...", o: ["Perubahan musim", "Terbentuknya siang dan malam", "Perubahan posisi rasi bintang", "Gerhana matahari"], a: 1, e: "Rotasi (berputar) menyebabkan siang-malam. Tempat menghadap matahari = siang, tempat membelakangi = malam." },
+                    { q: "Akibat revolusi Bumi adalah...", o: ["Siang dan malam", "Perubahan musim di berbagai belahan Bumi", "Panjang hari berubah", "Posisi bintang bergeser"], a: 1, e: "Revolusi (mengelilingi matahari) menyebabkan perubahan musim. Saat sumbu Bumi miring ke matahari = musim panas, jauh dari matahari = musim dingin." },
+                    { q: "Gerhana matahari terjadi ketika...", o: ["Bumi menghalangi cahaya matahari ke bulan", "Bulan berada di antara Bumi dan Matahari, menghalangi cahaya", "Matahari bergerak", "Tidak ada cahaya matahari"], a: 1, e: "Gerhana matahari: Bulan berada antara Bumi-Matahari, menghalangi cahaya matahari. Siang jadi gelap sementara." },
+                    { q: "Gerhana bulan terjadi ketika...", o: ["Matahari menghalangi bulan", "Bumi berada antara Matahari-Bulan, bayangan Bumi jatuh ke bulan", "Bulan bergeser", "Bulan tidak terlihat"], a: 1, e: "Gerhana bulan: Bumi berada antara Matahari-Bulan. Bayangan Bumi jatuh ke bulan, bulan tampak gelap kemerahan." },
+                    { q: "Bulan melakukan revolusi mengelilingi Bumi dalam waktu...", o: ["24 jam", "29,5 hari (1 bulan)", "365 hari", "1 tahun"], a: 1, e: "Bulan mengelilingi Bumi dalam 29,5 hari. Periode ini disebut 1 bulan. Gerakan bulan juga menyebabkan pasang-surut laut." },
+                    { q: "Akibat gravitasi Bulan terhadap Bumi adalah...", o: ["Musim berubah", "Pasang-surut air laut terjadi", "Bumi berhenti berputar", "Panjang hari bertambah"], a: 1, e: "Gravitasi Bulan menarik air laut Bumi. Ini menyebabkan pasang (air naik) dan surut (air turun) laut sekali sehari." },
+                    { q: "Planet yang paling besar di tata surya adalah...", o: ["Saturnus", "Jupiter", "Bumi", "Neptunus"], a: 1, e: "Jupiter adalah planet terbesar di tata surya. Jupiter adalah planet gas raksasa. Saturnus terkenal dengan cincinnya." }
+                ],
+                'listrik': [
+                    { q: "Rangkaian seri adalah...", o: ["Semua komponen dirangkai bercabang", "Semua komponen dirangkai berurutan dalam satu jalur", "Hanya ada satu lampu", "Tidak ada aliran listrik"], a: 1, e: "Rangkaian seri: semua komponen berurutan dalam satu jalur. Jika satu putus, semua padam. Contoh: lampu natal seri." },
+                    { q: "Rangkaian paralel adalah...", o: ["Semua berurutan", "Komponen dirangkai bercabang dari satu titik", "Tidak ada cabang", "Semua lampu padam"], a: 1, e: "Rangkaian paralel: komponen dirangkai bercabang. Jika satu putus, yang lain tetap hidup. Contoh: lampu rumah, soket rumah." },
+                    { q: "Pada rangkaian seri, jika satu lampu putus, maka...", o: ["Lampu lain tetap hidup", "Semua lampu padam", "Lampu terang lebih besar", "Tidak ada efek"], a: 1, e: "Rangkaian seri: jika satu lampu putus (tidak ada jalur), arus berhenti dan semua lampu padam." },
+                    { q: "Pada rangkaian paralel, jika satu lampu putus, maka...", o: ["Semua padam", "Lampu lain tetap hidup karena ada jalur alternatif", "Semua lebih terang", "Tidak ada efek"], a: 1, e: "Rangkaian paralel: jika satu lampu putus, arus masih bisa lewat jalur lain, lampu lain tetap hidup." },
+                    { q: "Konduktor adalah bahan yang...", o: ["Tidak menghantarkan listrik", "Menghantarkan listrik dengan baik", "Setengah menghantarkan", "Menyimpan listrik"], a: 1, e: "Konduktor menghantarkan listrik dengan baik. Contoh: tembaga, aluminium, besi, baja. Digunakan untuk kabel listrik." },
+                    { q: "Isolator adalah bahan yang...", o: ["Menghantarkan listrik dengan baik", "Tidak menghantarkan listrik atau menghantarnya sangat buruk", "Setengah menghantarkan", "Menyimpan arus"], a: 1, e: "Isolator tidak menghantarkan listrik. Contoh: plastik, karet, kayu, kaca. Digunakan untuk lapisan luar kabel listrik." },
+                    { q: "Pemanfaatan listrik dalam kehidupan adalah...", o: ["Hanya untuk lampu", "Lampu, AC, kulkas, TV, laptop, motor, dan banyak alat", "Hanya untuk pemanas", "Hanya untuk elektronik"], a: 1, e: "Listrik digunakan: penerangan (lampu), pendingin (AC, kulkas), hiburan (TV), komunikasi (laptop, ponsel), motor, dll." },
+                    { q: "Perlakuan terhadap listrik harus...", o: ["Sembarangan", "Hati-hati karena bisa menyebabkan sengatan, terbakar, dan kebakaran", "Tidak perlu berhati-hati", "Asal-asalan"], a: 1, e: "Keselamatan listrik: jangan sentuh dengan tangan basah, jangan bersenuhan dengan stop kontak, hindari kabel rusak." },
+                    { q: "Saklar pada rangkaian listrik berfungsi untuk...", o: ["Menambah arus", "Menghubungkan atau memutus aliran listrik", "Mengubah tegangan", "Memperkuat lampu"], a: 1, e: "Saklar adalah switch untuk menghubungkan atau memutus arus listrik. Saat saklar ON = arus mengalir, OFF = arus terputus." },
+                    { q: "Keamanan listrik di rumah adalah tanggung jawab...", o: ["Hanya petugas PLN", "Setiap anggota keluarga untuk menjaga diri dari bahaya listrik", "Hanya ayah", "Tidak ada tanggung jawab"], a: 1, e: "Keselamatan listrik: matikan lampu saat tidak dipakai, jangan overload stop kontak, hindari bermain di tiang listrik." }
+                ],
+                'energi_listrik': [
+                    { q: "Energi listrik dapat diubah menjadi energi...", o: ["Hanya cahaya", "Cahaya, panas, gerak (melalui berbagai alat)", "Hanya panas", "Hanya energi kinetik"], a: 1, e: "Konversi energi listrik: lampu → cahaya, pemanas → panas, motor → gerak, AC → panas dan gerak, TV → cahaya dan suara." },
+                    { q: "Lampu pijar mengubah energi listrik menjadi...", o: ["Energi panas saja", "Energi cahaya dan panas", "Energi gerak", "Energi potensial"], a: 1, e: "Lampu pijar: filamen panas karena arus listrik, memancarkan cahaya dan panas. Efisien 5% cahaya, 95% panas (boros)." },
+                    { q: "Setrika mengubah energi listrik menjadi...", o: ["Cahaya", "Panas", "Gerak", "Suara"], a: 1, e: "Setrika: arus listrik melalui elemen pemanas, menghasilkan panas untuk menyetrika pakaian." },
+                    { q: "Motor listrik mengubah energi listrik menjadi...", o: ["Cahaya", "Panas", "Gerak mekanik (perputaran)", "Suara"], a: 2, e: "Motor listrik: arus listrik melalui magnet dan kumparan, menghasilkan gaya yang membuat motor berputar." },
+                    { q: "Televisi mengubah energi listrik menjadi...", o: ["Hanya suara", "Cahaya (gambar) dan suara", "Hanya cahaya", "Panas"], a: 1, e: "TV: listrik diubah menjadi cahaya untuk layar dan listrik untuk speaker menghasilkan suara." },
+                    { q: "Pemanas air listrik mengubah energi listrik menjadi...", o: ["Cahaya", "Panas untuk memanaskan air", "Gerak", "Suara"], a: 1, e: "Pemanas air (boiler): elemen pemanas menghantarkan panas ke air. Semakin lama, semakin panas airnya." },
+                    { q: "Perubahan energi listrik → cahaya terjadi pada...", o: ["Setrika", "Lampu LED atau pijar", "Motor", "Pompa"], a: 1, e: "Lampu LED dan lampu pijar mengubah listrik menjadi cahaya. LED lebih efisien (90% cahaya, 10% panas)." },
+                    { q: "Perubahan energi listrik → gerak mekanik terjadi pada...", o: ["Lampu", "Motor listrik, mixer, kipas angin", "Setrika", "Lampu"], a: 1, e: "Motor: mixer, kipas angin, mesin cuci, kompresor kulkas semua menggunakan motor listrik untuk gerak." },
+                    { q: "Efisiensi energi berarti...", o: ["Menggunakan banyak energi", "Menggunakan energi seefisien mungkin untuk hasil maksimal", "Boros energi", "Tidak menghemat energi"], a: 1, e: "Efisiensi energi: gunakan energi bijak. Contoh: pakai lampu LED (hemat), matikan TV saat tidak ditonton, gunakan AC hemat." },
+                    { q: "Cara menghemat energi listrik adalah...", o: ["Nyalakan semua lampu", "Matikan lampu saat tidak dipakai, hindari overload, gunakan alat hemat energi", "Gunakan AC terus-menerus", "Biarkan TV selalu menyala"], a: 1, e: "Hemat listrik: matikan lampu, gunakan lampu LED, batasi AC, jangan overload stop kontak, matikan alat saat tidak dipakai." }
+                ]
+            }
+        };
+
+        // Initialize SDKs
+        window.elementSdk.init({
+            defaultConfig: { main_title: "Latihan Olimpiade Orbit SD Labschool Cibubur" },
+            onConfigChange: async (config) => {
+                document.querySelector('.app-wrapper').style.opacity = '1';
+            },
+            mapToCapabilities: (config) => ({
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            }),
+            mapToEditPanelValues: (config) => new Map([])
+        });
+
+        let dataSdkInitialized = false;
+        const dataHandler = {
+            onDataChanged(data) {
+                allRecords = data;
+            }
+        };
+
+        window.dataSdk.init(dataHandler).then(() => {
+            dataSdkInitialized = true;
+        });
+
+        function selectSubject(subject) {
+            currentSubject = subject;
+            showTopicSelection();
+        }
+
+        function showTopicSelection() {
+            const topics = subjectTopics[currentSubject];
+            const topicsHtml = topics.map(topic => `
+                <div class="card-subject bg-white rounded-15 p-6 text-gray-800 shadow-lg border-l-4 border-purple-600" onclick="selectTopic('${topic.key}', '${currentSubject}')">
+                    <div class="text-4xl mb-3">${topic.label.split(' ')[0]}</div>
+                    <h3 class="text-xl font-bold">${topic.label.substring(2)}</h3>
+                    <p class="text-sm text-gray-600 mt-2">📚 10 Soal OSN</p>
+                </div>
+            `).join('');
+
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('topicPage').classList.remove('hidden');
+            document.getElementById('topicContainer').innerHTML = `
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-3xl font-bold text-white">Pilih Materi</h2>
+                        <button class="btn-secondary" onclick="backToHome()">🏠 Beranda</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        ${topicsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectTopic(topic, subject) {
+            if (!currentStudent) {
+                alert("Tolong masukkan nama Anda terlebih dahulu!");
+                return;
+            }
+            currentTopic = topic;
+            currentQuestionIndex = 0;
+            currentScore = 0;
+            selectedAnswers = [];
+            currentQuizNumber = 1;
+
+            // Hitung quiz number
+            const studentRecords = allRecords.filter(r => r.student_name === currentStudent && r.subject === subject && r.topic === topic);
+            if (studentRecords.length > 0) {
+                currentQuizNumber = Math.max(...studentRecords.map(r => r.quiz_number)) + 1;
+            }
+
+            showQuizPage();
+        }
+
+        function saveStudentName() {
+            const name = document.getElementById('studentName').value.trim();
+            if (!name) {
+                alert("Nama tidak boleh kosong!");
+                return;
+            }
+            currentStudent = name;
+            document.getElementById('studentNameDisplay').innerText = `Nama: ${name}`;
+            document.getElementById('studentName').value = '';
+            alert(`Halo ${name}! Pilih pelajaran untuk memulai quiz.`);
+        }
+
+        function showQuizPage() {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('topicPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.remove('hidden');
+            document.getElementById('hasilPage').classList.add('hidden');
+            document.getElementById('studentResultsPage').classList.add('hidden');
+            document.getElementById('guruDashboard').classList.add('hidden');
+
+            const subjectNames = { matematika: 'Matematika', ips: 'IPS', ipa: 'IPA' };
+            const topicLabel = subjectTopics[currentSubject].find(t => t.key === currentTopic).label;
+            document.getElementById('quizSubjectTitle').innerText = `${topicLabel} - Quiz #${currentQuizNumber}`;
+            document.getElementById('studentNameDisplay').innerText = `Nama: ${currentStudent}`;
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const questionData = questions[currentSubject][currentTopic][currentQuestionIndex];
+            document.getElementById('questionText').innerText = `${currentQuestionIndex + 1}. ${questionData.q}`;
+            document.getElementById('questionCounter').innerText = `Soal ${currentQuestionIndex + 1} dari ${questions[currentSubject][currentTopic].length}`;
+            document.getElementById('scoreDisplay').innerText = `Skor: ${currentScore}/${questions[currentSubject][currentTopic].length}`;
+            document.getElementById('progressFill').style.width = `${((currentQuestionIndex + 1) / questions[currentSubject][currentTopic].length) * 100}%`;
+
+            const answersHtml = questionData.o.map((opt, idx) => `
+                <div class="answer-option" onclick="selectAnswer(${idx})">
+                    <input type="radio" name="answer" value="${idx}" id="opt${idx}">
+                    <label for="opt${idx}" class="cursor-pointer ml-2">${String.fromCharCode(65 + idx)}. ${opt}</label>
+                </div>
+            `).join('');
+
+            document.getElementById('answersContainer').innerHTML = answersHtml;
+            document.getElementById('submitBtn').classList.remove('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+        }
+
+        function selectAnswer(idx) {
+            document.querySelectorAll('.answer-option').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('input[name="answer"]').forEach(el => el.checked = false);
+            document.querySelectorAll('.answer-option')[idx].classList.add('selected');
+            document.getElementById(`opt${idx}`).checked = true;
+        }
+
+        async function submitAnswer() {
+            const selected = document.querySelector('input[name="answer"]:checked');
+            if (!selected) {
+                alert("Pilih jawaban terlebih dahulu!");
+                return;
+            }
+
+            const answerIdx = parseInt(selected.value);
+            const questionData = questions[currentSubject][currentTopic][currentQuestionIndex];
+            const isCorrect = answerIdx === questionData.a;
+
+            if (isCorrect) currentScore++;
+
+            selectedAnswers.push({
+                question: questionData.q,
+                selected: questionData.o[answerIdx],
+                correct: questionData.o[questionData.a],
+                isCorrect: isCorrect,
+                explanation: questionData.e
+            });
+
+            showReview(isCorrect, questionData);
+        }
+
+        function showReview(isCorrect, questionData) {
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = `
+                <div style="text-align: center; padding: 20px; background: ${isCorrect ? '#d1fae5' : '#fee2e2'}; border-radius: 8px; margin-bottom: 20px;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">${isCorrect ? '✅ Benar!' : '❌ Salah'}</div>
+                    <p style="font-weight: 600; color: ${isCorrect ? '#065f46' : '#991b1b'};">Jawaban ${isCorrect ? 'benar' : 'salah'}</p>
+                </div>
+                <div class="explanation-box">
+                    <strong>💡 Penjelasan:</strong><br>
+                    ${questionData.e}
+                </div>
+            `;
+
+            document.getElementById('submitBtn').classList.add('hidden');
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions[currentSubject][currentTopic].length) {
+                loadQuestion();
+            } else {
+                showHasilPage();
+            }
+        }
+
+        async function showHasilPage() {
+            const accuracy = Math.round((currentScore / questions[currentSubject][currentTopic].length) * 100);
+            document.getElementById('resultScore').innerText = `${currentScore}/${questions[currentSubject][currentTopic].length}`;
+            document.getElementById('resultAccuracy').innerText = `Akurasi: ${accuracy}%`;
+
+            const reviewHtml = selectedAnswers.map((ans, idx) => `
+                <div class="mb-6 pb-6 border-b border-gray-300">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <strong>Soal ${idx + 1}</strong>
+                        <span class="badge ${ans.isCorrect ? 'badge-math' : 'badge-ips'}" style="background: ${ans.isCorrect ? '#d1fae5' : '#fee2e2'}; color: ${ans.isCorrect ? '#065f46' : '#991b1b'};margin-right:0;">
+                            ${ans.isCorrect ? '✅ Benar' : '❌ Salah'}
+                        </span>
+                    </div>
+                    <p class="text-gray-700 mb-3">${ans.question}</p>
+                    <p><strong>Jawaban Anda:</strong> ${ans.selected}</p>
+                    <p><strong>Jawaban Benar:</strong> ${ans.correct}</p>
+                    <div class="explanation-box" style="margin-top: 10px;">
+                        <strong>💡 Penjelasan:</strong><br>
+                        ${ans.explanation}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('reviewContainer').innerHTML = reviewHtml;
+
+            // Save to Data SDK
+            if (dataSdkInitialized) {
+                const result = await window.dataSdk.create({
+                    student_name: currentStudent,
+                    subject: currentSubject,
+                    topic: currentTopic,
+                    score: currentScore,
+                    total_questions: questions[currentSubject][currentTopic].length,
+                    accuracy: accuracy,
+                    quiz_number: currentQuizNumber,
+                    completed_at: new Date().toISOString(),
+                    answers: JSON.stringify(selectedAnswers)
+                });
+            }
+
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('topicPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            document.getElementById('hasilPage').classList.remove('hidden');
+            document.getElementById('studentResultsPage').classList.add('hidden');
+            document.getElementById('guruDashboard').classList.add('hidden');
+        }
+
+        function backToHome() {
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('topicPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            document.getElementById('hasilPage').classList.add('hidden');
+            document.getElementById('studentResultsPage').classList.add('hidden');
+            document.getElementById('guruDashboard').classList.add('hidden');
+            currentSubject = null;
+            currentTopic = null;
+        }
+
+        function showStudentResults() {
+            const myRecords = allRecords.filter(r => r.student_name === currentStudent);
+
+            if (myRecords.length === 0) {
+                document.getElementById('myResultsContainer').innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada hasil yang tersimpan</p>';
+            } else {
+                const html = myRecords.map(record => `
+                    <div class="bg-gradient-to-r from-purple-100 to-blue-100 p-4 rounded-10 border-l-4 border-purple-600">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong class="text-lg">${record.subject.toUpperCase()} - ${record.topic}</strong>
+                                <p class="text-gray-600 text-sm mt-2">Tanggal: ${new Date(record.completed_at).toLocaleDateString('id-ID')}</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.5rem; font-weight: 700; color: #667eea;">${record.score}/${record.total_questions}</div>
+                                <div style="color: #764ba2;">Akurasi: ${record.accuracy}%</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('myResultsContainer').innerHTML = html;
+            }
+
+            document.getElementById('myResultsName').innerText = `Nama: ${currentStudent}`;
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('topicPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            document.getElementById('hasilPage').classList.add('hidden');
+            document.getElementById('studentResultsPage').classList.remove('hidden');
+            document.getElementById('guruDashboard').classList.add('hidden');
+        }
+
+        function showGuruModal() {
+            document.getElementById('guruModal').classList.add('active');
+        }
+
+        function closeGuruModal() {
+            document.getElementById('guruModal').classList.remove('active');
+            document.getElementById('guruPassword').value = '';
+        }
+
+        function checkGuruPassword() {
+            const password = document.getElementById('guruPassword').value;
+            if (password === 'JanganYa') {
+                closeGuruModal();
+                showGuruDashboard();
+            } else {
+                alert('Password salah!');
+            }
+        }
+
+        function showGuruDashboard() {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            document.getElementById('hasilPage').classList.add('hidden');
+            document.getElementById('studentResultsPage').classList.add('hidden');
+            document.getElementById('guruDashboard').classList.remove('hidden');
+
+            loadPreviewSoal('semua');
+            loadLeaderboard();
+        }
+
+        function loadPreviewSoal(filter) {
+            let allQuestionsList = [];
+            const colors = { matematika: 'badge-math', ips: 'badge-ips', ipa: 'badge-ipa' };
+
+            for (const [subject, topics] of Object.entries(questions)) {
+                if (filter !== 'semua' && filter !== subject) continue;
+                
+                for (const [topicKey, qList] of Object.entries(topics)) {
+                    const topicLabel = subjectTopics[subject].find(t => t.key === topicKey)?.label || topicKey;
+                    allQuestionsList.push(...qList.map((q, idx) => ({...q, subject, topic: topicLabel, idx: idx + 1})));
+                }
+            }
+
+            const html = allQuestionsList.map(q => `
+                <div class="quiz-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div>
+                            <span class="badge ${colors[q.subject]}">${q.subject.toUpperCase()}</span>
+                            <span style="margin-left: 10px; font-size: 0.9rem; color: #666;">${q.topic}</span>
+                        </div>
+                        <span style="font-size: 0.85rem; color: #999;">Soal ${q.idx}</span>
+                    </div>
+                    <p class="font-semibold mb-4">${q.q}</p>
+                    <div style="margin-left: 20px; margin-bottom: 15px;">
+                        ${q.o.map((opt, i) => `
+                            <p style="margin: 8px 0; ${i === q.a ? 'color: #10b981; font-weight: 600;' : ''}">${String.fromCharCode(65 + i)}. ${opt} ${i === q.a ? '✅' : ''}</p>
+                        `).join('')}
+                    </div>
+                    <div class="explanation-box">
+                        <strong>💡 Penjelasan:</strong><br>
+                        ${q.e}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('previewContainer').innerHTML = html;
+        }
+
+        function filterSoal(filter) {
+            loadPreviewSoal(filter);
+        }
+
+        function loadLeaderboard() {
+            let leaderboardData = [];
+
+            for (const subject of ['matematika', 'ips', 'ipa']) {
+                const subjectRecords = allRecords.filter(r => r.subject === subject);
+                const studentStats = {};
+
+                subjectRecords.forEach(record => {
+                    if (!studentStats[record.student_name]) {
+                        studentStats[record.student_name] = { totalScore: 0, totalQuiz: 0, totalAccuracy: 0 };
+                    }
+                    studentStats[record.student_name].totalScore += record.score;
+                    studentStats[record.student_name].totalQuiz += 1;
+                    studentStats[record.student_name].totalAccuracy += record.accuracy;
+                });
+
+                for (const [name, stats] of Object.entries(studentStats)) {
+                    const avgAccuracy = Math.round(stats.totalAccuracy / stats.totalQuiz);
+                    leaderboardData.push({
+                        name,
+                        subject,
+                        totalScore: stats.totalScore,
+                        totalQuiz: stats.totalQuiz,
+                        avgAccuracy
+                    });
+                }
+            }
+
+            leaderboardData.sort((a, b) => b.avgAccuracy - a.avgAccuracy);
+
+            const html = leaderboardData.length === 0
+                ? '<p style="text-align: center; padding: 20px; color: #999;">Belum ada data siswa</p>'
+                : leaderboardData.map((item, idx) => `
+                    <div class="leaderboard-row">
+                        <div style="display: flex; align-items: center; flex: 1;">
+                            <div class="rank-badge">${idx + 1}</div>
+                            <div>
+                                <div style="font-weight: 600;">${item.name}</div>
+                                <div style="font-size: 0.85rem; color: #999;">${item.subject.toUpperCase()}</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 600;">${item.totalScore} poin</div>
+                            <div style="font-size: 0.85rem; color: #667eea;">${item.avgAccuracy}% akurasi</div>
+                        </div>
+                    </div>
+                `).join('');
+
+            document.getElementById('leaderboardContainer').innerHTML = html;
+        }
+
+        function showGuruTab(tab) {
+            if (tab === 'preview') {
+                document.getElementById('previewTab').classList.remove('hidden');
+                document.getElementById('leaderboardTab').classList.add('hidden');
+            } else {
+                document.getElementById('previewTab').classList.add('hidden');
+                document.getElementById('leaderboardTab').classList.remove('hidden');
+            }
+        }
+
+        function downloadLeaderboard() {
+            let csv = 'Nama Siswa,Pelajaran,Quiz Diikuti,Total Skor,Akurasi Rata-rata\n';
+
+            for (const subject of ['matematika', 'ips', 'ipa']) {
+                const subjectRecords = allRecords.filter(r => r.subject === subject);
+                const studentStats = {};
+
+                subjectRecords.forEach(record => {
+                    if (!studentStats[record.student_name]) {
+                        studentStats[record.student_name] = { totalScore: 0, totalQuiz: 0, totalAccuracy: 0 };
+                    }
+                    studentStats[record.student_name].totalScore += record.score;
+                    studentStats[record.student_name].totalQuiz += 1;
+                    studentStats[record.student_name].totalAccuracy += record.accuracy;
+                });
+
+                for (const [name, stats] of Object.entries(studentStats)) {
+                    const avgAccuracy = Math.round(stats.totalAccuracy / stats.totalQuiz);
+                    csv += `${name},${subject.toUpperCase()},${stats.totalQuiz},${stats.totalScore},${avgAccuracy}%\n`;
+                }
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'rekapan_siswa.csv';
+            a.click();
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d4c417497598e9d',t:'MTc3MjI0MzI2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
